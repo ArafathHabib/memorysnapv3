@@ -98,7 +98,7 @@ router.get('/friends', authMiddleware, async (req, res) => {
   res.json({ friends });
 });
 
-// GET /api/users/friend-requests — incoming pending requests for current user
+// GET /api/users/friend-requests â€” incoming pending requests for current user
 router.get('/friend-requests', authMiddleware, async (req, res) => {
   await getDb();
   const requests = dbAll(`
@@ -203,7 +203,7 @@ router.post('/:id/block', authMiddleware, async (req, res) => {
   res.json({ blocked: true });
 });
 
-// POST /api/users/me/activity — update last_seen timestamp
+// POST /api/users/me/activity â€” update last_seen timestamp
 router.post('/me/activity', authMiddleware, async (req, res) => {
   await getDb();
   dbRun('INSERT OR REPLACE INTO user_activity (user_id, last_seen) VALUES (?,CURRENT_TIMESTAMP)', [req.user.id]);
@@ -226,7 +226,7 @@ router.post('/:id/love', authMiddleware, async (req, res) => {
   res.json({ loved: !existing, love_count: count });
 });
 
-// POST /api/users/:id/view — track profile view
+// POST /api/users/:id/view â€” track profile view
 router.post('/:id/view', authMiddleware, async (req, res) => {
   await getDb();
   const profileId = parseInt(req.params.id);
@@ -238,7 +238,7 @@ router.post('/:id/view', authMiddleware, async (req, res) => {
   res.json({ success: true });
 });
 
-// POST /api/users/:id/follow — always send pending request
+// POST /api/users/:id/follow â€” always send pending request
 router.post('/:id/follow', authMiddleware, async (req, res) => {
   await getDb();
   const targetId = parseInt(req.params.id);
@@ -256,7 +256,7 @@ router.post('/:id/follow', authMiddleware, async (req, res) => {
   res.json({ following: false, status: 'pending' });
 });
 
-// GET /api/users/:username — must be LAST
+// GET /api/users/:username â€” must be LAST
 router.get('/:username', authMiddleware, async (req, res) => {
   await getDb();
   const user = dbGet(`SELECT ${SAFE_COLS} FROM users WHERE username=?`, [req.params.username]);
