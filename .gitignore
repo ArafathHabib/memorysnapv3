@@ -7,6 +7,7 @@ node_modules/
 # Database (contains user data — never commit)
 database/memorysnap.db
 database/*.db
+data/
 
 # User uploaded files
 uploads/*

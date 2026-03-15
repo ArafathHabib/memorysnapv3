@@ -2,6 +2,7 @@ require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }
 const express   = require('express');
 const cors      = require('cors');
 const path      = require('path');
+const fs        = require('fs');
 const rateLimit = require('express-rate-limit');
 
 const app = express();
@@ -26,7 +27,11 @@ app.use('/api/auth', authLimiter);
 app.use('/api',      apiLimiter);
 
 // Static files
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+const UPLOAD_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+app.use('/uploads', express.static(UPLOAD_DIR));
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Routes
