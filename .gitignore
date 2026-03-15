@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains secrets)
+.env
+
+# Database (contains user data — never commit)
+database/memorysnap.db
+database/*.db
+
+# User uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Temp / test files
+test_moderation.js
+clean_db.js
+fix_all.js

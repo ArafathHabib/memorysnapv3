@@ -1,0 +1,543 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MemorySnap</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#07080F" id="theme-color-meta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MemorySnap">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400;1,9..40,500&display=swap" rel="stylesheet">
+  <script>(function(){const t=localStorage.getItem('ms_theme')||'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+  <script>window.GOOGLE_CLIENT_ID = '111506788177-at033bql71prq15ffbv8mm1obvecq820.apps.googleusercontent.com';</script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- TOP LOADING BAR -->
+<div id="top-bar"><div id="top-bar-progress"></div></div>
+
+<!-- TOP DROPDOWN NAVBAR -->
+<div id="top-dropdown-wrap">
+  <div id="top-dropdown-trigger" onclick="toggleTopDropdown()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div id="top-dropdown-panel">
+    <button class="tdrop-btn" id="tdrop-notif" onclick="toggleTopDropdown();openNotifications()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Notifications</span>
+      <span class="tdrop-badge" id="tdrop-notif-badge" style="display:none"></span>
+    </button>
+    <button class="tdrop-btn" onclick="toggleTopDropdown();switchTab('settings')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+    <button class="tdrop-btn" onclick="toggleTopDropdown();switchTab('memories')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Memories</span>
+    </button>
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="page-splash" class="page">
+  <div class="splash-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+  <div class="splash-wrap">
+    <div class="splash-icon">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="8" fill="white" fill-opacity="0.9"/><circle cx="18" cy="18" r="4" fill="rgba(255,255,255,0.5)"/></svg>
+    </div>
+    <h1 class="splash-title">MemorySnap</h1>
+    <p class="splash-sub">Make memories. Leave footprints.</p>
+    <div class="splash-btns">
+      <button class="btn-primary" onclick="showAuthModal('register')">Get Started</button>
+      <button class="btn-outline" onclick="showAuthModal('login')">Sign In</button>
+    </div>
+    </div>
+  </div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="overlay" onclick="hideAuthModal()">
+  <div class="modal-card auth-modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="hideAuthModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="auth-brand"><div class="brand-icon-sm"></div><span class="auth-brand-name">MemorySnap</span></div>
+    <div id="auth-main-view">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <p class="auth-error" id="auth-error"></p>
+      <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+        <input class="field" id="login-email" type="email" placeholder="Email address" required>
+        <input class="field" id="login-pass" type="password" placeholder="Password" required>
+        <button class="btn-primary full" id="login-btn" type="submit">Sign In</button>
+        <div class="auth-foot"><button type="button" class="link-btn" onclick="showAuthView('forgot')">Forgot password?</button></div>
+      </form>
+      <form id="form-register" class="auth-form" style="display:none" onsubmit="handleRegister(event)">
+        <input class="field" id="reg-fullname" type="text" placeholder="Full Name (e.g. Arafath)" autocomplete="name">
+        <input class="field" id="reg-username" type="text" placeholder="Username (e.g. arafath)" required>
+        <input class="field" id="reg-email" type="email" placeholder="Email address" required>
+        <input class="field" id="reg-pass" type="password" placeholder="Password (min 6 chars)" required>
+        <button class="btn-primary full" id="reg-btn" type="submit">Create Account</button>
+      </form>
+      <div class="auth-divider"><span>or</span></div>
+      <div id="google-signin-btn" class="google-btn-wrap"></div>
+    </div>
+    <div id="auth-forgot-view" style="display:none">
+      <button class="link-btn back-row" onclick="showAuthView('main')">← Back</button>
+      <h3 class="modal-title">Reset Password</h3>
+      <p class="modal-sub">We'll email you a reset link.</p>
+      <form class="auth-form" onsubmit="handleForgotPassword(event)">
+        <input class="field" id="forgot-email" type="email" placeholder="Email address" required>
+        <button class="btn-primary full" id="forgot-btn" type="submit">Send Reset Link</button>
+      </form>
+      <p id="forgot-msg" class="forgot-msg"></p>
+    </div>
+    <div id="auth-otp-view" style="display:none">
+      <button class="link-btn back-row" onclick="showAuthView('main')">&#8592; Back</button>
+      <h3 class="modal-title">Check your email</h3>
+      <p class="modal-sub" id="otp-email-label">We sent a 6-digit code to your email.</p>
+      <p id="otp-dev-hint" style="display:none;font-size:12px;color:var(--acc);background:var(--s2);padding:8px 10px;border-radius:8px;margin-bottom:12px;font-family:monospace"></p>
+      <form class="auth-form" onsubmit="handleVerifyOTP(event)">
+        <input class="field" id="otp-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code" style="font-size:32px;letter-spacing:14px;text-align:center;font-weight:800;padding:16px">
+        <p class="auth-error" id="otp-error"></p>
+        <button class="btn-primary full" id="otp-btn" type="submit">Verify &amp; Sign In</button>
+        <div class="auth-foot"><button type="button" class="link-btn" id="resend-otp-btn" onclick="resendOTP()">Resend code</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="page-app" class="page">
+ <div class="shell">
+
+  <!-- SIDEBAR (desktop only) -->
+  <aside class="sidebar" id="sidebar">
+   <div class="sb-top">
+    <div class="sb-brand"><div class="brand-icon-sm"></div><span class="sb-brand-name">MemorySnap</span></div>
+    <nav class="sb-nav">
+     <a class="slink active" data-tab="home" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg><span>Friends</span></a>
+     <a class="slink slink-snap" data-tab="snap" onclick="switchTab('snap')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg><span>Daily Snap</span></a>
+     <a class="slink" data-tab="messages" onclick="switchTab('messages')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="msg-badge" id="msg-badge" style="display:none"></span></a>
+     <a class="slink" data-tab="discover" onclick="switchTab('discover')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Discover</span></a>
+     <a class="slink" data-tab="leaderboard" onclick="switchTab('leaderboard')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg><span>Leaderboard</span></a>
+     <a class="slink" data-tab="memories" onclick="switchTab('memories')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Memories</span></a>
+     <a class="slink" data-tab="search" onclick="switchTab('search')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Find People</span></a>
+     <a class="slink" data-tab="profile" onclick="switchTab('profile')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+     <a class="slink" data-tab="settings" onclick="switchTab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a>
+    </nav>
+   </div>
+   <div class="sb-bottom">
+    <div class="sb-streak" id="sb-streak">
+     <span class="streak-fire">🔥</span>
+     <div><div class="streak-n" id="streak-label">0 day streak</div><div class="streak-hint">Snap daily!</div></div>
+    </div>
+    <div class="sb-user" id="sb-user">
+     <div class="sb-av av1" id="sb-av">?</div>
+     <div class="sb-uname" id="sb-uname">Loading…</div>
+     <button class="icon-btn" title="Notifications" onclick="openNotifications()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-dot" id="notif-dot" style="display:none"></span>
+     </button>
+    </div>
+   </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+   <!-- HOME / FRIENDS -->
+   <section id="tab-home" class="tab active">
+    <div class="page-head">
+     <div><h1 class="page-title">Friends</h1><p class="page-sub" id="home-date"></p></div>
+     <button class="btn-icon-lg" onclick="switchTab('search')" title="Find friends">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+     </button>
+    </div>
+    <div class="tagline-banner"><span class="tagline-text">Make memories, Leave footprints ✨</span></div>
+    <div id="friends-list" class="friends-list"></div>
+    <div class="mini-leaderboard" id="mini-leaderboard">
+     <div class="mini-lb-header"><span class="mini-lb-title">🏆 Leaderboard</span><button class="link-btn" onclick="switchTab('leaderboard')">See all →</button></div>
+     <div id="mini-lb-rows"></div>
+    </div>
+   </section>
+
+   <!-- DAILY SNAP -->
+   <section id="tab-snap" class="tab">
+    <div class="page-head"><div><h1 class="page-title">Daily Snap</h1><p class="page-sub" id="snap-date"></p></div></div>
+    <div class="snap-area">
+     <div class="snap-tagline">Make memories, Leave footprints ✨</div>
+     <div class="camera-zone" id="camera-zone">
+      <input type="file" id="file-camera" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
+      <input type="file" id="file-gallery" accept="image/*" multiple style="display:none" onchange="handleFileSelect(event)">
+      <div class="camera-idle" id="camera-idle">
+       <div class="camera-idle-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+       <p class="camera-idle-title">Capture today's moment</p>
+       <p class="camera-idle-hint">Take a photo or pick from your gallery</p>
+       <div class="camera-btns">
+        <button class="btn-camera" onclick="document.getElementById('file-camera').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Camera</button>
+        <button class="btn-gallery" onclick="document.getElementById('file-gallery').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Gallery</button>
+       </div>
+      </div>
+      <div class="camera-previews" id="camera-previews" style="display:none">
+       <div class="preview-thumbs" id="snap-previews"></div>
+       <div class="preview-actions">
+        <button class="btn-add-more" onclick="document.getElementById('file-gallery').click()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add more</button>
+        <button class="btn-clear-snap" onclick="clearSnapForm()">Clear all</button>
+       </div>
+      </div>
+     </div>
+     <div class="snap-post-mode" id="snap-post-mode" style="margin-top:1rem">
+      <div class="snap-post-opts">
+       <button class="snap-opt-btn active" id="opt-profile" onclick="setSnapMode('profile')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Post to Profile
+       </button>
+       <button class="snap-opt-btn" id="opt-friends" onclick="setSnapMode('friends')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        Send to Friends
+       </button>
+      </div>
+      <div id="send-to-friends-panel" style="display:none">
+       <div class="stf-search"><input class="field" id="stf-search-input" placeholder="Search friends…" oninput="filterStfFriends(event)" style="border-radius:50px;padding:9px 16px"></div>
+       <label class="stf-selectall"><input type="checkbox" id="stf-selectall" onchange="toggleStfSelectAll(this)"> Select All</label>
+       <div id="stf-friend-list" class="send-friend-list" style="max-height:220px"></div>
+      </div>
+     </div>
+     <div class="snap-form">
+      <textarea class="field snap-caption" id="caption-input" placeholder="What's your memory today? (optional)"></textarea>
+      <div class="snap-send-row">
+       <button class="btn-primary snap-post-btn" id="post-snap-btn" onclick="postSnap()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg> Post Snap</button>
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <!-- MESSAGES -->
+   <section id="tab-messages" class="tab">
+    <div class="page-head">
+     <h1 class="page-title">Messages</h1>
+     <button class="msg-request-btn" id="msg-request-btn" onclick="openMessageRequests()" style="display:none">Requests <span id="msg-request-count" class="req-badge">0</span></button>
+    </div>
+    <div id="conversations-list" class="convo-list"></div>
+    <div id="dm-thread" class="dm-thread" style="display:none">
+     <div class="dm-head">
+      <button class="back-btn" onclick="closeDM()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="dm-head-av av1" id="dm-head-av" style="cursor:pointer" onclick="openDMProfile()">?</div>
+      <div class="dm-head-info">
+       <div class="dm-head-name" id="dm-partner-name" style="cursor:pointer" onclick="openDMProfile()">-</div>
+       <div class="dm-head-streak" id="dm-head-streak"></div>
+      </div>
+      <button class="btn-ghost-sm" onclick="openSnapThread(currentDMUser?.id,currentDMUser?.username)">Snaps</button>
+     </div>
+     <div id="dm-partner-note" style="display:none"></div>
+     <div id="dm-messages" class="dm-msgs"></div>
+     <div class="dm-compose">
+      <div class="dm-input-row">
+       <input class="field dm-field" id="dm-input" placeholder="Message…" onkeydown="dmKeydown(event)">
+       <button class="send-btn" onclick="sendDM()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <!-- DISCOVER -->
+   <section id="tab-discover" class="tab">
+    <div class="page-head"><h1 class="page-title">Discover</h1></div>
+    <div class="disc-tabs">
+     <button class="disc-tab active" onclick="switchDiscTab('grid',this)">Posts</button>
+     <button class="disc-tab" onclick="switchDiscTab('accounts',this)">People</button>
+     <button class="disc-tab" onclick="switchDiscTab('near',this)">Near You</button>
+    </div>
+    <div id="discover-grid" class="disc-grid"></div>
+    <div id="discover-accounts" class="disc-accounts-list" style="display:none"></div>
+    <div id="discover-near" class="near-list" style="display:none"></div>
+   </section>
+
+   <!-- LEADERBOARD -->
+   <section id="tab-leaderboard" class="tab">
+    <div class="page-head"><h1 class="page-title">Leaderboard</h1></div>
+    <div class="lb-scope-tabs">
+     <button class="lb-scope-tab active" data-scope="friends" onclick="switchLbScope('friends',this)">👥 Friends</button>
+     <button class="lb-scope-tab" data-scope="world" onclick="switchLbScope('world',this)">🌍 World</button>
+    </div>
+    <div class="lb-type-row">
+     <button class="lb-type-btn active" data-type="streak" onclick="switchLbType('streak',this)">🔥 Streak</button>
+     <button class="lb-type-btn" data-type="snaps" onclick="switchLbType('snaps',this)">📸 Snaps</button>
+     <button class="lb-type-btn" data-type="likes" onclick="switchLbType('likes',this)">❤️ Likes</button>
+     <button class="lb-type-btn" data-type="comments" onclick="switchLbType('comments',this)">💬 Comments</button>
+    </div>
+    <div id="lb-list" class="lb-list"></div>
+   </section>
+
+   <!-- MEMORIES -->
+   <section id="tab-memories" class="tab">
+    <div class="page-head">
+     <h1 class="page-title">Memories</h1>
+     <div class="month-nav">
+      <button class="icon-btn" onclick="changeMonth(-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <span id="cal-month-label" class="month-label"></span>
+      <button class="icon-btn" onclick="changeMonth(1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+     </div>
+    </div>
+    <div class="cal-card">
+     <div class="cal-days-header"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+     <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="mosaic-section"><h3 class="section-title">This Month</h3><div class="mosaic-grid" id="memory-mosaic"></div></div>
+   </section>
+
+   <!-- SEARCH -->
+   <section id="tab-search" class="tab">
+    <div class="page-head"><h1 class="page-title">Find People</h1></div>
+    <div class="search-wrap">
+     <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="text" placeholder="Search by username…" class="search-input" oninput="onSearchInput(event)">
+     </div>
+    </div>
+    <div id="search-results" class="search-results"></div>
+   </section>
+
+   <!-- PROFILE -->
+   <section id="tab-profile" class="tab">
+    <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
+    <div class="profile-hero">
+     <div class="profile-hero-content">
+      <div class="profile-top-row">
+       <div class="profile-av-wrap" onclick="triggerAvatarUpload()">
+        <div class="profile-av av1" id="profile-av">?</div>
+        <div class="profile-av-edit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        <div class="profile-streak-badge" id="profile-streak-badge">🔥0</div>
+       </div>
+       <div class="profile-info">
+        <h2 class="profile-name" id="profile-name">Loading…</h2>
+        <p class="profile-handle" id="profile-handle">@username</p>
+       </div>
+      </div>
+      <div class="profile-bio-banner" id="profile-bio-banner" style="display:none">
+       <div class="pbio-text" id="profile-bio-text"></div>
+      </div>
+      <!-- Actions: friend → love → views (one row) -->
+      <div class="profile-actions-row" id="profile-actions-row">
+       <div id="profile-acts" style="display:flex;align-items:center"></div>
+       <button class="love-btn" id="profile-love-btn" onclick="toggleProfileLove()">
+        <i class="fa-solid fa-heart"></i><span id="profile-love-count">0</span>
+       </button>
+       <div class="views-badge">
+        <i class="fa-solid fa-eye"></i><span id="profile-view-count">0</span>
+       </div>
+      </div>
+      <div class="profile-stats">
+       <div class="pstat"><span class="pstat-n" id="stat-snaps">0</span><span class="pstat-l">SNAPS</span></div>
+       <div class="pstat-div"></div>
+       <div class="pstat"><span class="pstat-n" id="stat-friends">0</span><span class="pstat-l">FRIENDS</span></div>
+       <div class="pstat-div"></div>
+       <div class="pstat"><span class="pstat-n" id="stat-streak">0</span><span class="pstat-l">STREAK 🔥</span></div>
+      </div>
+     </div>
+    </div>
+    <div class="profile-body">
+     <div class="profile-grid" id="profile-grid"></div>
+    </div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section id="tab-settings" class="tab">
+    <div class="page-head"><h1 class="page-title">Settings</h1></div>
+    <div class="settings-section">
+     <div class="settings-section-title">Account</div>
+     <div class="settings-row" onclick="openEditIdentity()" style="cursor:pointer">
+      <div><div class="settings-row-label">Full Name &amp; Username</div><div class="settings-row-sub" id="identity-val-label">Tap to change</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Appearance</div>
+     <div class="settings-row">
+      <div><div class="settings-row-label">Dark Mode</div><div class="settings-row-sub">Neo Dark / Warm Light</div></div>
+      <button class="toggle-switch on" id="dark-mode-toggle" onclick="toggleTheme(this)"></button>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Privacy</div>
+     <div class="settings-row" onclick="openPrivacySettings()" style="cursor:pointer">
+      <div><div class="settings-row-label">Who sees my profile</div><div class="settings-row-sub" id="privacy-val-label">Public</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Bio</div>
+     <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="settings-row-label">Your bio — shown italic on your profile</div>
+      <textarea class="field" id="profile-note-input" placeholder="e.g. Golden hour chaser ✨" style="min-height:65px;resize:vertical;font-style:italic"></textarea>
+      <button class="btn-primary" class="btn-primary full" onclick="saveProfileNote()">Save Bio</button>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Account</div>
+     <div class="settings-row" style="border:none;padding-top:0">
+      <button class="btn-outline full" onclick="handleLogout()" style="border-radius:12px;color:var(--rose);border-color:var(--rose)">Sign Out</button>
+     </div>
+    </div>
+   </section>
+
+  </main>
+
+  <!-- MOBILE NAV -->
+  <nav class="mobile-nav">
+   <a class="mnav active" data-tab="home" onclick="switchTab('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></a>
+   <a class="mnav" data-tab="memories" onclick="switchTab('memories')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
+   <a class="mnav mnav-snap" data-tab="snap" onclick="switchTab('snap')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></a>
+   <a class="mnav" data-tab="messages" onclick="switchTab('messages')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="mnav-badge" id="mnav-msg-badge" style="display:none"></span></a>
+   <a class="mnav" data-tab="profile" onclick="switchTab('profile')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+  </nav>
+ </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="overlay lbox-overlay" onclick="if(event.target===this)closeLightbox()">
+ <div class="lbox-card" onclick="event.stopPropagation()">
+  <!-- TOP BAR -->
+  <div class="lbox-top-bar">
+   <div class="lbox-user-row" onclick="openSnapProfile()" style="cursor:pointer">
+    <div class="lb-user-info">
+     <div class="lb-uname" id="lb-name"></div>
+     <div class="lb-date" id="lb-date"></div>
+    </div>
+   </div>
+   <button class="lbox-close" onclick="closeLightbox()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <!-- IMAGE: full width, contain, bg fills letterbox -->
+  <div class="lbox-img-wrap" id="lightbox-img"></div>
+  <!-- BOTTOM PANEL -->
+  <div class="lbox-bottom">
+   <p class="lb-caption" id="lb-caption"></p>
+   <div id="lb-add-profile-row" style="display:none;margin-bottom:8px">
+    <button class="btn-ghost-sm" onclick="addSnapToProfile()" id="lb-add-profile-btn" style="font-size:12px;padding:6px 14px">＋ Add to Profile</button>
+   </div>
+   <div class="lbox-acts">
+    <button class="lbox-act-btn lbox-love-btn" id="lb-like-btn" data-snap="" onclick="toggleLbLike(this)">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="lb-like-icon" style="color:rgba(255,255,255,0.6)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+     <span id="lb-like-count">0</span>
+    </button>
+    <button class="lbox-act-btn" id="lbox-comment-btn" onclick="openCommentModal(document.getElementById('lb-like-btn').dataset.snap)">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+     Comment
+    </button>
+    <button class="lbox-act-btn" onclick="shareSnap(document.getElementById('lb-like-btn').dataset.snap)">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+     Save
+    </button>
+   </div>
+  </div>
+ </div>
+</div>
+<!-- SNAP THREAD MODAL -->
+<div id="snap-thread-modal" class="overlay" onclick="closeSnapThread()">
+ <div class="modal-card snap-thread-card" onclick="event.stopPropagation()">
+  <div class="st-head"><button class="back-btn" onclick="closeSnapThread()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><span id="st-title" class="st-title">Snap History</span></div>
+  <div id="snap-thread-list" class="st-list"></div>
+ </div>
+</div>
+
+<!-- SEND INDIVIDUAL MODAL -->
+<div id="send-individual-modal" class="overlay" onclick="closeSendIndividual()">
+ <div class="modal-card" onclick="event.stopPropagation()" style="max-width:380px">
+  <h3 class="modal-title">Send to friends</h3>
+  <p class="modal-sub">Select friends to send your snap to</p>
+  <div id="send-friend-list" class="send-friend-list"></div>
+  <div style="display:flex;gap:10px;margin-top:1rem">
+   <button class="btn-outline full" onclick="closeSendIndividual()">Cancel</button>
+   <button class="btn-primary full" onclick="confirmSendIndividual()">Send</button>
+  </div>
+ </div>
+</div>
+
+<!-- DIRECT SNAP MODAL -->
+<div id="direct-snap-modal" class="overlay" style="z-index:1100" onclick="closeDirectSnap()">
+ <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px">
+  <div class="dsnap-head"><button class="back-btn" onclick="closeDirectSnap()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><span class="modal-title" style="margin:0">Snap to <span id="dsnap-target-name">friend</span></span></div>
+  <p class="modal-sub" style="margin-bottom:1rem">This snap won't appear on your profile.</p>
+  <div class="camera-zone" id="dsnap-zone" style="margin-bottom:.875rem">
+   <input type="file" id="dsnap-file" accept="image/*" capture="environment" style="display:none" onchange="handleDSnapFile(event)">
+   <input type="file" id="dsnap-gallery" accept="image/*" style="display:none" onchange="handleDSnapFile(event)">
+   <div class="camera-idle" id="dsnap-idle" style="padding:1.5rem">
+    <div class="camera-btns">
+     <button class="btn-camera" onclick="document.getElementById('dsnap-file').click()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Camera</button>
+     <button class="btn-gallery" onclick="document.getElementById('dsnap-gallery').click()">Gallery</button>
+    </div>
+   </div>
+   <div id="dsnap-preview" style="display:none;padding:10px">
+    <img id="dsnap-img" style="width:100%;border-radius:12px;max-height:200px;object-fit:cover">
+    <button class="btn-clear-snap" onclick="clearDSnap()" style="display:block;margin-top:6px">Change photo</button>
+   </div>
+  </div>
+  <textarea class="field" id="dsnap-caption" placeholder="Add a caption…" style="min-height:70px;resize:none;margin-bottom:.875rem"></textarea>
+  <button class="btn-primary full" id="dsnap-send-btn" onclick="sendDirectSnap()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Snap</button>
+ </div>
+</div>
+
+<!-- MEMORY THREAD MODAL (calendar style) -->
+<div id="memory-thread-modal" class="overlay memory-thread-modal" onclick="closeMemoryThread()">
+ <div class="memory-thread-card" onclick="event.stopPropagation()">
+  <div class="mth-head">
+   <button class="back-btn" onclick="closeMemoryThread()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+   <span class="mth-title" id="mth-title">Our Snaps</span>
+   <div class="mth-month-nav">
+    <button class="icon-btn" onclick="changeMthMonth(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span id="mth-month-label" style="font-size:12px;color:var(--t2);min-width:100px;text-align:center"></span>
+    <button class="icon-btn" onclick="changeMthMonth(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+   </div>
+  </div>
+  <div class="mth-cal-header"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+  <div class="mth-cal-grid" id="mth-cal-grid"></div>
+  <div class="mth-day-snaps" id="mth-day-snaps" style="display:none">
+   <div class="mth-day-snaps-head">
+    <button class="back-btn" onclick="closeMthDaySnaps()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span id="mth-day-label" style="font-size:14px;font-weight:600;color:var(--t1)"></span>
+   </div>
+   <div id="mth-day-snaps-list" class="mth-day-snaps-list"></div>
+   <div class="mth-compose">
+    <input type="file" id="mth-cam-input" accept="image/*" capture="environment" style="display:none" onchange="handleMthCam(event)">
+    <input type="file" id="mth-gal-input" accept="image/*" style="display:none" onchange="handleMthCam(event)">
+    <button class="mth-cam-btn" onclick="document.getElementById('mth-cam-input').click()" title="Send a snap">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <input class="field mth-msg-field" id="mth-msg-input" placeholder="Send a snap…" readonly onclick="openDirectSnapModal(memoryThreadFriendId,memoryThreadFriendName)">
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- COMMENT MODAL -->
+<div id="comment-modal" class="overlay cmt-overlay" onclick="closeCommentModal()">
+ <div class="comment-modal-card" onclick="event.stopPropagation()">
+  <div class="cmt-modal-head">
+   <span style="font-size:16px;font-weight:700;color:var(--t1)">Comments</span>
+   <button class="back-btn" onclick="closeCommentModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="cmt-modal-list" id="cmt-modal-list"></div>
+  <div class="cmt-modal-compose">
+   <div id="cmt-reply-banner" style="display:none;font-size:11px;color:var(--acc2);padding:4px 0 2px;font-weight:600;cursor:pointer" onclick="clearReplyBanner()">✕ Cancel reply</div>
+   <div class="cmt-compose-row">
+    <input class="field cmt-field" id="cmt-modal-input" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')submitModalComment()">
+    <button class="send-btn" onclick="submitModalComment()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
