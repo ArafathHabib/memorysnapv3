@@ -82,11 +82,18 @@ router.post('/send-otp', async (req, res) => {
 
   if (process.env.NODE_ENV === 'development') console.log(`\n  🔑 OTP for ${user.email}: ${otp}\n`);
 
+  if (!result.sent) {
+    return res.status(503).json({
+      error: 'Could not send verification code email. Please try again shortly.',
+      email_sent: false,
+      ...(process.env.NODE_ENV === 'development' ? { _dev_otp: otp } : {})
+    });
+  }
+
   res.json({
     message: `Verification code sent to ${user.email}`,
-    email_sent: result.sent,
-    // Only expose OTP in dev if email failed
-    ...(process.env.NODE_ENV === 'development' && !result.sent ? { _dev_otp: otp } : {})
+    email_sent: true,
+    ...(process.env.NODE_ENV === 'development' ? { _dev_otp: otp } : {})
   });
 });
 
@@ -180,11 +187,19 @@ router.post('/forgot-password', async (req, res) => {
   const token   = crypto.randomBytes(32).toString('hex');
   const expires = Date.now() + 60 * 60 * 1000;
   dbRun('UPDATE users SET reset_token=?,reset_token_expires=? WHERE id=?', [token, expires, user.id]);
-  const resetLink = `${process.env.APP_URL || 'http://localhost:3000'}/reset-password.html?token=${token}`;
+  const originFromRequest = `${req.protocol}://${req.get('host')}`;
+  const resetLink = `${originFromRequest}/reset-password.html?token=${token}`;
   const result = await sendPasswordReset(user.email, resetLink, user.username);
+  if (!result.sent) {
+    return res.status(503).json({
+      error: 'Could not send reset email right now. Please try again shortly.',
+      email_sent: false,
+      ...(process.env.NODE_ENV === 'development' ? { _dev_link: resetLink } : {})
+    });
+  }
   res.json({
     message: 'If that email exists, a reset link has been sent.',
-    email_sent: result.sent,
+    email_sent: true,
     ...(process.env.NODE_ENV === 'development' ? { _dev_link: resetLink } : {})
   });
 });
@@ -257,10 +272,19 @@ router.post('/send-reg-otp', async (req, res) => {
   const name = username || email.split('@')[0];
   const result = await sendOTP(email.toLowerCase(), otp, name);
   if (process.env.NODE_ENV === 'development') console.log('\n  🔑 Reg OTP for ' + email + ': ' + otp + '\n');
+
+  if (!result.sent) {
+    return res.status(503).json({
+      error: 'Could not send verification code email. Please try again shortly.',
+      email_sent: false,
+      ...(process.env.NODE_ENV === 'development' ? { _dev_otp: otp } : {})
+    });
+  }
+
   res.json({
     message: 'Verification code sent to ' + email,
-    email_sent: result.sent,
-    ...(process.env.NODE_ENV === 'development' && !result.sent ? { _dev_otp: otp } : {})
+    email_sent: true,
+    ...(process.env.NODE_ENV === 'development' ? { _dev_otp: otp } : {})
   });
 });
 

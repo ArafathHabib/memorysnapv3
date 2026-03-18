@@ -225,9 +225,10 @@ async function resendOTP() {
       : { email: _otpEmail, password: document.getElementById('login-pass')?.value || '' };
     const res  = await _origFetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not resend code');
     if (data._dev_otp) { const h=document.getElementById('otp-dev-hint'); if(h){h.textContent=`Dev mode — code: ${data._dev_otp}`;h.style.display='block';} }
     showToastTop('New code sent! Check your email 📧', 'info');
-  } catch { showToastTop('Could not resend. Try again.', 'error'); }
+  } catch (err) { showToastTop(err.message || 'Could not resend. Try again.', 'error'); }
   finally { if (btn) { btn.textContent = 'Resend code'; btn.disabled = false; } }
 }
 
@@ -283,6 +284,7 @@ async function handleForgotPassword(e) {
   try {
     const res  = await _origFetch(`${API}/auth/forgot-password`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email}) });
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not send reset link');
     if (msg) { msg.textContent = data.message; msg.classList.add('ok'); }
     if (data._dev_link && msg) msg.innerHTML += `<br><a href="${data._dev_link}" target="_blank" style="color:var(--acc);font-size:.8rem">Dev link →</a>`;
   } catch (err) { if (msg) { msg.textContent = err.message; msg.classList.add('err'); } }
