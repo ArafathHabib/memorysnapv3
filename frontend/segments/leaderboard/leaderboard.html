@@ -1,0 +1,15 @@
+﻿<section id="tab-leaderboard" class="tab">
+    <div class="page-head"><h1 class="page-title lb-title">Leaderboard</h1></div>
+    <div class="lb-scope-tabs">
+     <button class="lb-scope-tab active" data-scope="friends" onclick="switchLbScope('friends',this)">👥 Friends</button>
+     <button class="lb-scope-tab" data-scope="world" onclick="switchLbScope('world',this)">🌍 World</button>
+    </div>
+    <div class="lb-type-row">
+     <button class="lb-type-btn active" data-type="streak" onclick="switchLbType('streak',this)">🔥 Streak</button>
+     <button class="lb-type-btn" data-type="snaps" onclick="switchLbType('snaps',this)">📸 Snaps</button>
+     <button class="lb-type-btn" data-type="likes" onclick="switchLbType('likes',this)">❤️ Likes</button>
+     <button class="lb-type-btn" data-type="comments" onclick="switchLbType('comments',this)">💬 Comments</button>
+    </div>
+    <div id="lb-podium" class="lb-podium"></div>
+    <div id="lb-list" class="lb-list"></div>
+   </section>

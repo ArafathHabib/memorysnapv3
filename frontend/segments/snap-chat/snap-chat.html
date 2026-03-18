@@ -1,0 +1,43 @@
+﻿<section id="tab-messages" class="tab">
+    <div id="msg-tab-header">
+     <div class="page-head" style="margin-bottom:.5rem">
+      <button class="msg-request-btn" id="msg-request-btn" onclick="openMessageRequests()" style="display:none">Requests <span id="msg-request-count" class="req-badge">0</span></button>
+     </div>
+     <div class="snap-chat-tabs">
+      <button class="sc-tab active" id="sc-tab-snap" onclick="switchSnapChatTab('snap')">
+       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+       Snap Chat
+      </button>
+      <button class="sc-tab" id="sc-tab-chat" onclick="switchSnapChatTab('chat')">
+       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+       Chat
+      </button>
+     </div>
+    </div>
+    <div id="snap-panel">
+     <div id="snap-friends-list" class="convo-list"></div>
+    </div>
+    <div id="chat-panel" style="display:none">
+     <div id="conversations-list" class="convo-list"></div>
+    </div>
+    <!-- DM Thread -->
+    <div id="dm-thread" class="dm-thread" style="display:none">
+     <div class="dm-head">
+      <button class="back-btn" onclick="closeDM()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="dm-head-av av1" id="dm-head-av" style="cursor:pointer" onclick="openDMProfile()">?</div>
+      <div class="dm-head-info">
+       <div class="dm-head-name" id="dm-partner-name" style="cursor:pointer" onclick="openDMProfile()">-</div>
+       <div class="dm-head-streak" id="dm-head-streak"></div>
+      </div>
+      <button class="btn-ghost-sm" onclick="openSnapThread(currentDMUser?.id,currentDMUser?.username)">Snaps</button>
+     </div>
+     <div id="dm-partner-note" style="display:none"></div>
+     <div id="dm-messages" class="dm-msgs"></div>
+     <div class="dm-compose">
+      <div class="dm-input-row">
+       <input class="field dm-field" id="dm-input" placeholder="Message…" onkeydown="dmKeydown(event)">
+       <button class="send-btn" onclick="sendDM()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+     </div>
+    </div>
+   </section>

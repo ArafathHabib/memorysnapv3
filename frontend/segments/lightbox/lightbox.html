@@ -1,0 +1,42 @@
+﻿<div id="lightbox" class="overlay lbox-overlay" onclick="if(event.target===this)closeLightbox()">
+ <div class="lbox-card" onclick="event.stopPropagation()">
+  <!-- Image fills the card; top bar is overlaid inside -->
+  <div class="lbox-img-wrap" id="lightbox-img" style="position:relative">
+   <!-- TOP bar: LEFT=avatar+name+date, RIGHT=close -->
+   <div class="lbox-top-bar">
+    <div class="lbox-left" onclick="openSnapProfile()" style="cursor:pointer;display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+     <div class="lbox-av" id="lb-av">?</div>
+     <div style="min-width:0">
+      <div id="lb-name" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      <div id="lb-date" style="font-size:11px;color:rgba(255,255,255,.6);margin-top:1px"></div>
+     </div>
+    </div>
+    <button class="lbox-close" onclick="closeLightbox()">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+   </div>
+   <p class="lb-caption" id="lb-caption" style="display:none;position:absolute;bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:13px;margin:0"></p>
+  </div>
+  <!-- BOTTOM PANEL – below image, no fade -->
+  <div class="lbox-bottom">
+   <div class="lbox-bottom-username" onclick="openSnapProfile()" style="cursor:pointer;display:none"><div class="lb-uname" id="lb-name-bottom"></div></div>
+   <div id="lb-add-profile-row" style="display:none;padding:4px 0">
+    <button class="btn-ghost-sm" onclick="addSnapToProfile()" id="lb-add-profile-btn" style="font-size:12px">＋ Add to Profile</button>
+   </div>
+   <div class="lbox-acts">
+    <button class="lbox-act-btn lbox-love-btn" id="lb-like-btn" data-snap="" onclick="toggleLbLike(this)">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="lb-like-icon" style="color:rgba(255,255,255,0.5)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+     <span id="lb-like-count">0</span>
+    </button>
+    <button class="lbox-act-btn" id="lbox-comment-btn" onclick="openCommentModal(document.getElementById('lb-like-btn').dataset.snap)">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+     Comment
+    </button>
+    <button class="lbox-act-btn" onclick="downloadSnapImage()">
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+     Save
+    </button>
+   </div>
+  </div>
+ </div>
+</div>

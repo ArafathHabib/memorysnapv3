@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemorySnap — Design Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   MEMORYSNAP — SKELETON / EDITORIAL DESIGN
+   Pure B&W • Border-skeleton • Premium
+══════════════════════════════════════ */
+
+:root {
+  --bg:      #0A0A0A;
+  --surface: #111111;
+  --border:  rgba(255,255,255,0.12);
+  --border2: rgba(255,255,255,0.22);
+  --border3: rgba(255,255,255,0.06);
+  --text1:   #F2F0EC;
+  --text2:   #9A9A9A;
+  --text3:   #444444;
+  --white:   #FFFFFF;
+  --accent:  #FFFFFF;
+}
+[data-mode="light"] {
+  --bg:      #F8F7F4;
+  --surface: #FFFFFF;
+  --border:  rgba(0,0,0,0.10);
+  --border2: rgba(0,0,0,0.20);
+  --border3: rgba(0,0,0,0.04);
+  --text1:   #0A0A0A;
+  --text2:   #666666;
+  --text3:   #AAAAAA;
+  --white:   #0A0A0A;
+  --accent:  #0A0A0A;
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text1);
+  min-height: 100vh;
+  transition: background .4s, color .4s;
+  overflow-x: hidden;
+}
+
+/* ── TOGGLE ── */
+.mode-toggle {
+  position: fixed; top: 20px; right: 20px; z-index: 999;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text1);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12px; font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: .05em;
+  cursor: pointer; transition: all .2s;
+  text-transform: uppercase;
+}
+.mode-toggle:hover { background: var(--text1); color: var(--bg); }
+
+/* ── GRID LAYOUT ── */
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1px;
+  background: var(--border);
+  min-height: 100vh;
+}
+.cell {
+  background: var(--bg);
+  padding: 32px;
+  position: relative;
+}
+
+/* ── HERO ── */
+.cell-hero {
+  grid-column: 1 / 8;
+  grid-row: 1;
+  padding: 60px 48px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 520px;
+  position: relative; overflow: hidden;
+}
+.hero-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .18em; color: var(--text2);
+  text-transform: uppercase; margin-bottom: 20px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.hero-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(52px, 6vw, 96px);
+  font-weight: 800; line-height: .9;
+  letter-spacing: -.03em;
+  color: var(--text1);
+}
+.hero-title em { font-style: italic; font-weight: 400; color: var(--text2); }
+.hero-sub {
+  margin-top: 24px;
+  font-size: 15px; color: var(--text2);
+  max-width: 340px; line-height: 1.7;
+}
+/* Oversized background number */
+.hero-bg-num {
+  position: absolute; top: -20px; right: -10px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 280px; font-weight: 800;
+  color: var(--border3);
+  line-height: 1; letter-spacing: -.03em;
+  pointer-events: none; user-select: none;
+  filter: blur(0px);
+  transition: color .4s;
+}
+.cell-hero:hover .hero-bg-num { color: var(--border); }
+
+/* ── USER STATS CARD ── */
+.cell-stats {
+  grid-column: 8 / 13;
+  grid-row: 1;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px;
+}
+.stats-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 700;
+  color: var(--text1);
+  position: relative;
+}
+.stats-avatar::after {
+  content: '';
+  position: absolute; bottom: 2px; right: 2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text1);
+  border: 2px solid var(--bg);
+}
+.stats-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px; font-weight: 700; margin-top: 20px;
+}
+.stats-handle { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.stats-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  margin-top: auto;
+}
+.stat-item {
+  padding: 18px 16px; border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-n {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 28px; font-weight: 800; color: var(--text1);
+}
+.stat-l {
+  font-size: 9px; font-weight: 600; color: var(--text2);
+  letter-spacing: .1em; text-transform: uppercase; margin-top: 2px;
+}
+.stats-streak {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border2);
+  padding: 6px 14px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text1); margin-top: 16px;
+  letter-spacing: .03em;
+}
+
+/* ── SNAP GRID ── */
+.cell-snaps {
+  grid-column: 1 / 7;
+  grid-row: 2;
+  padding: 0;
+}
+.snaps-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.snaps-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--text2);
+}
+.snaps-count {
+  font-size: 11px; color: var(--text3);
+}
+.snaps-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+}
+.snap-thumb {
+  aspect-ratio: 1; position: relative;
+  background: var(--surface);
+  cursor: pointer; overflow: hidden;
+}
+.snap-thumb::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--border3) 0%, var(--border) 100%);
+}
+/* Skeleton shimmer on thumbnails */
+.snap-thumb.has-img::before { display: none; }
+.snap-thumb-skeleton {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--border) 40%,
+    var(--border2) 50%,
+    var(--border) 60%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.2s ease-in-out infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.snap-thumb:hover .snap-thumb-skeleton { display: none; }
+.snap-thumb:hover { background: var(--border); }
+.snap-date {
+  position: absolute; bottom: 7px; right: 8px;
+  font-size: 9px; color: var(--text2); font-weight: 500;
+}
+.snap-thumb-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: grayscale(100%);
+  transition: filter .3s;
+}
+.snap-thumb:hover .snap-thumb-img { filter: grayscale(0%); }
+
+/* ── FRIEND ACTIVITY ── */
+.cell-activity {
+  grid-column: 7 / 13;
+  grid-row: 2;
+  padding: 0;
+}
+.activity-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.activity-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--text2);
+}
+.activity-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border3);
+  transition: background .15s; cursor: pointer;
+}
+.activity-item:hover { background: var(--border3); }
+.activity-av {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; flex-shrink: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  position: relative;
+}
+.activity-av .dot {
+  position: absolute; bottom: 0; right: 0;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--text1); border: 2px solid var(--bg);
+}
+.activity-name { font-size: 13px; font-weight: 600; }
+.activity-time { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.activity-badge {
+  margin-left: auto; flex-shrink: 0;
+  border: 1px solid var(--border2);
+  padding: 3px 10px; font-size: 10px; font-weight: 600;
+  letter-spacing: .05em; color: var(--text2);
+}
+.activity-badge.new {
+  border-color: var(--text1); color: var(--text1);
+}
+
+/* ── SNAP COMPOSE ── */
+.cell-compose {
+  grid-column: 1 / 5;
+  grid-row: 3;
+  padding: 36px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.compose-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--text2);
+}
+.compose-zone {
+  border: 1px dashed var(--border2);
+  aspect-ratio: 4/3;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  cursor: pointer; transition: all .2s; position: relative;
+  overflow: hidden;
+}
+.compose-zone:hover { border-color: var(--text1); }
+.compose-icon {
+  width: 48px; height: 48px;
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2);
+}
+.compose-zone:hover .compose-icon { border-color: var(--text1); color: var(--text1); }
+.compose-zone-text { font-size: 12px; color: var(--text2); letter-spacing: .04em; }
+.compose-btns { display: flex; gap: 8px; }
+.btn-sk {
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text1);
+  padding: 10px 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif; letter-spacing: .02em;
+}
+.btn-sk:hover { background: var(--text1); color: var(--bg); border-color: var(--text1); }
+.btn-sk-fill {
+  background: var(--text1); color: var(--bg);
+  border: 1px solid var(--text1);
+  padding: 10px 24px; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all .2s; flex: 1;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-sk-fill:hover { opacity: .8; }
+.caption-field {
+  width: 100%; border: 1px solid var(--border);
+  background: transparent; color: var(--text1);
+  padding: 12px 14px; font-size: 13px; resize: none;
+  font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color .2s; min-height: 70px;
+}
+.caption-field:focus { border-color: var(--text1); }
+.caption-field::placeholder { color: var(--text3); }
+
+/* ── LEADERBOARD ── */
+.cell-lb {
+  grid-column: 5 / 9;
+  grid-row: 3;
+  padding: 0;
+}
+.lb-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.lb-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 15px 28px;
+  border-bottom: 1px solid var(--border3);
+  cursor: pointer; transition: background .15s;
+}
+.lb-item:hover { background: var(--border3); }
+.lb-item.top1 { border-left: 2px solid var(--text1); }
+.lb-rank {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px; font-weight: 800;
+  width: 24px; color: var(--text2);
+}
+.lb-item.top1 .lb-rank { color: var(--text1); }
+.lb-av-sm {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.lb-name { font-size: 13px; font-weight: 500; flex: 1; }
+.lb-score {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 700; color: var(--text1);
+}
+.lb-unit { font-size: 9px; color: var(--text2); margin-top: 1px; text-align: right; }
+
+/* ── DM / CHAT ── */
+.cell-chat {
+  grid-column: 9 / 13;
+  grid-row: 3;
+  padding: 0;
+  display: flex; flex-direction: column;
+}
+.chat-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.chat-messages {
+  flex: 1; padding: 20px 24px;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow: hidden;
+}
+.msg {
+  max-width: 76%; padding: 10px 14px;
+  font-size: 13px; line-height: 1.5;
+}
+.msg.mine {
+  align-self: flex-end;
+  background: var(--text1); color: var(--bg);
+}
+.msg.theirs {
+  align-self: flex-start;
+  border: 1px solid var(--border2); color: var(--text1);
+  background: transparent;
+}
+.msg-time { font-size: 10px; color: var(--text2); margin-top: 3px; }
+.msg.mine .msg-time { text-align: right; }
+.chat-compose {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: center;
+}
+.chat-input {
+  flex: 1; border: none; background: transparent;
+  color: var(--text1); font-size: 13px; outline: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.chat-input::placeholder { color: var(--text3); }
+.chat-send {
+  width: 34px; height: 34px; border: 1px solid var(--border2);
+  background: transparent; color: var(--text1);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s; flex-shrink: 0;
+}
+.chat-send:hover { background: var(--text1); color: var(--bg); border-color: var(--text1); }
+
+/* ── BOTTOM TICKER ── */
+.cell-ticker {
+  grid-column: 1 / 13;
+  grid-row: 4;
+  padding: 0; overflow: hidden;
+  border-top: 1px solid var(--border);
+}
+.ticker-track {
+  display: flex; gap: 0;
+  animation: tick 28s linear infinite;
+  white-space: nowrap;
+}
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes tick { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 20px;
+  padding: 14px 40px;
+  border-right: 1px solid var(--border);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--text2);
+  flex-shrink: 0;
+}
+.ticker-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--text2); flex-shrink: 0;
+}
+
+/* ── DISCOVER ── */
+.cell-discover {
+  grid-column: 1 / 5;
+  grid-row: 5;
+  padding: 0;
+}
+.cell-stories {
+  grid-column: 5 / 9;
+  grid-row: 5;
+  padding: 28px;
+}
+.stories-ring-row {
+  display: flex; gap: 16px; overflow-x: auto; padding: 8px 0;
+  scrollbar-width: none;
+}
+.stories-ring-row::-webkit-scrollbar { display: none; }
+.story-sk {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; flex-shrink: 0;
+}
+.story-ring-sk {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color .2s;
+}
+.story-ring-sk.active { border-color: var(--text1); border-width: 2px; }
+.story-sk:hover .story-ring-sk { border-color: var(--text1); }
+.story-av-sk {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700;
+  border: 1px solid var(--border);
+}
+.story-name-sk { font-size: 10px; color: var(--text2); font-weight: 500; }
+.cell-cta {
+  grid-column: 9 / 13;
+  grid-row: 5;
+  padding: 40px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.cta-big {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 36px; font-weight: 800; line-height: 1.05; letter-spacing: -.025em;
+}
+.cta-sub { font-size: 13px; color: var(--text2); line-height: 1.6; margin-top: 12px; }
+.cta-btns { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+/* ── SKELETON ROWS ── */
+.sk-row {
+  height: 1px; background: var(--border);
+  margin: 16px 0;
+}
+.sk-line {
+  height: 10px; background: var(--border);
+  border-radius: 0; margin: 8px 0;
+}
+.sk-line.w80 { width: 80%; }
+.sk-line.w60 { width: 60%; }
+.sk-line.w40 { width: 40%; }
+
+/* ── NOTIFICATION ── */
+.notif-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 28px; border-bottom: 1px solid var(--border3);
+  cursor: pointer; transition: background .15s;
+}
+.notif-item:hover { background: var(--border3); }
+.notif-icon {
+  width: 32px; height: 32px; border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.notif-icon.unread { border-color: var(--text1); }
+.notif-text { font-size: 12px; color: var(--text1); flex: 1; line-height: 1.5; }
+.notif-text span { color: var(--text2); }
+.notif-badge {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text1); flex-shrink: 0;
+}
+
+/* ── SECTION LABEL DECORATION ── */
+.section-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--text2);
+}
+.section-link {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text2);
+  text-decoration: none; transition: color .15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.section-link:hover { color: var(--text1); }
+
+/* ── HOVER EFFECTS ── */
+.cell { transition: background .15s; }
+.snap-thumb { transition: all .2s; }
+.snap-thumb:hover { transform: scale(0.97); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .demo-grid {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+  .cell-hero, .cell-stats, .cell-snaps, .cell-activity,
+  .cell-compose, .cell-lb, .cell-chat, .cell-discover,
+  .cell-stories, .cell-cta {
+    grid-column: 1 / 2 !important;
+    grid-row: auto !important;
+  }
+  .cell-ticker { grid-column: 1/2 !important; }
+  .hero-bg-num { font-size: 140px; }
+  .hero-title { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<button class="mode-toggle" onclick="toggle()">☀ Light / ● Dark</button>
+
+<div class="demo-grid">
+
+  <!-- HERO -->
+  <div class="cell cell-hero">
+    <div class="hero-bg-num">01</div>
+    <div class="hero-label">MemorySnap — Daily Photo Social</div>
+    <h1 class="hero-title">Make<br><em>memories.</em><br>Leave<br>footprints.</h1>
+    <p class="hero-sub">One snap a day. Build streaks with friends. Capture what matters.</p>
+  </div>
+
+  <!-- STATS CARD -->
+  <div class="cell cell-stats">
+    <div>
+      <div class="stats-avatar">A
+        <span style="position:absolute;bottom:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--text1);border:2px solid var(--bg);"></span>
+      </div>
+      <div class="stats-name">@arafath</div>
+      <div class="stats-handle">arafath@memorysnap.app</div>
+      <div class="stats-streak">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        14 day streak
+      </div>
+    </div>
+    <div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-n">247</div>
+          <div class="stat-l">Snaps</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-n">38</div>
+          <div class="stat-l">Friends</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-n">14</div>
+          <div class="stat-l">Streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNAP GRID -->
+  <div class="cell cell-snaps">
+    <div class="snaps-header">
+      <span class="section-label">Your Posts</span>
+      <a href="#" class="section-link">View all →</a>
+    </div>
+    <div class="snaps-grid">
+      <!-- 8 skeleton snap thumbs -->
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 16</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 15</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 14</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 13</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 12</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 11</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 10</div></div>
+      <div class="snap-thumb"><div class="snap-thumb-skeleton"></div><div class="snap-date">Mar 09</div></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="cell cell-activity">
+    <div class="activity-header">
+      <span class="section-label">Friends Activity</span>
+      <a href="#" class="section-link">Messages →</a>
+    </div>
+    <div class="activity-item">
+      <div class="activity-av">M<div class="dot"></div></div>
+      <div><div class="activity-name">@maya</div><div class="activity-time">Snapped · just now</div></div>
+      <span class="activity-badge new">NEW</span>
+    </div>
+    <div class="activity-item">
+      <div class="activity-av">Z</div>
+      <div><div class="activity-name">@zara</div><div class="activity-time">Snapped · 2h ago</div></div>
+      <span class="activity-badge">14🔥</span>
+    </div>
+    <div class="activity-item">
+      <div class="activity-av">R</div>
+      <div><div class="activity-name">@rafiq</div><div class="activity-time">Snapped · 5h ago</div></div>
+      <span class="activity-badge">8🔥</span>
+    </div>
+    <div class="activity-item" style="opacity:.45">
+      <div class="activity-av">S</div>
+      <div><div class="activity-name">@sofia</div><div class="activity-time" style="color:var(--text3)">Waiting… no snap today</div></div>
+      <span class="activity-badge" style="border-color:var(--border);color:var(--text3)">—</span>
+    </div>
+    <div class="notif-item" style="border-top:1px solid var(--border);margin-top:auto">
+      <div class="notif-icon unread">❤</div>
+      <div class="notif-text"><strong>maya</strong> loved your profile <span>· 12m ago</span></div>
+      <div class="notif-badge"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon">💬</div>
+      <div class="notif-text"><strong>zara</strong> commented on your snap <span>· 1h ago</span></div>
+    </div>
+  </div>
+
+  <!-- COMPOSE -->
+  <div class="cell cell-compose">
+    <div class="compose-label">Daily Snap</div>
+    <div class="compose-zone" id="cz" onclick="toggleCompose()">
+      <div class="compose-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <div class="compose-zone-text">Click to capture today's moment</div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn-sk" onclick="event.stopPropagation()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:5px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Camera
+        </button>
+        <button class="btn-sk" onclick="event.stopPropagation()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:5px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Gallery
+        </button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-sk" style="flex:1" onclick="setMode('profile',this)">Post to Profile</button>
+      <button class="btn-sk" style="flex:1" id="modeBtn" onclick="setMode('friends',this)">Send to Friends</button>
+    </div>
+    <textarea class="caption-field" placeholder="What's your memory today? (optional)"></textarea>
+    <button class="btn-sk-fill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:6px"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Post Snap
+    </button>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="cell cell-lb">
+    <div class="lb-header">
+      <span class="section-label">Leaderboard</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sk" style="padding:4px 12px;font-size:10px" onclick="lbTab('streak',this)">Streak</button>
+        <button class="btn-sk" style="padding:4px 12px;font-size:10px;background:var(--text1);color:var(--bg)" onclick="lbTab('snaps',this)">Snaps</button>
+      </div>
+    </div>
+    <div class="lb-item top1">
+      <div class="lb-rank">01</div>
+      <div class="lb-av-sm">A</div>
+      <div class="lb-name">@arafath <span style="font-size:9px;color:var(--text3)">(you)</span></div>
+      <div><div class="lb-score">14</div><div class="lb-unit">day streak</div></div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">02</div><div class="lb-av-sm">M</div>
+      <div class="lb-name">@maya</div>
+      <div><div class="lb-score">12</div><div class="lb-unit">day streak</div></div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">03</div><div class="lb-av-sm">Z</div>
+      <div class="lb-name">@zara</div>
+      <div><div class="lb-score">9</div><div class="lb-unit">day streak</div></div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">04</div><div class="lb-av-sm">R</div>
+      <div class="lb-name">@rafiq</div>
+      <div><div class="lb-score">8</div><div class="lb-unit">day streak</div></div>
+    </div>
+    <div class="lb-item" style="opacity:.5">
+      <div class="lb-rank">05</div><div class="lb-av-sm">S</div>
+      <div class="lb-name">@sofia</div>
+      <div><div class="lb-score">3</div><div class="lb-unit">day streak</div></div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="cell cell-chat">
+    <div class="chat-header">
+      <div class="activity-av">M<div class="dot"></div></div>
+      <div>
+        <div class="activity-name">@maya</div>
+        <div class="activity-time">● Active now</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="chat-send">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="chat-messages">
+      <div class="msg theirs">
+        hey! did you see the sunset today? 🌅
+        <div class="msg-time">2:14 PM</div>
+      </div>
+      <div class="msg mine">
+        not yet, I'm posting mine rn!
+        <div class="msg-time">2:15 PM</div>
+      </div>
+      <div class="msg theirs">
+        omg snap it!! our streaks 🔥
+        <div class="msg-time">2:15 PM</div>
+      </div>
+      <div class="msg mine">
+        14 days strong 💪
+        <div class="msg-time">2:16 PM</div>
+      </div>
+    </div>
+    <div class="chat-compose">
+      <input class="chat-input" placeholder="Message…" onkeydown="if(event.key==='Enter')sendMsg(this)">
+      <button class="chat-send">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="cell cell-ticker">
+    <div class="ticker-track" id="ticker">
+      <span class="ticker-item"><span class="ticker-dot"></span>MemorySnap</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Make memories. Leave footprints.</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Daily Photo Social</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>14 Day Streak</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>247 Snaps Posted</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>38 Friends Connected</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>One Snap A Day</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Build Streaks Together</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item"><span class="ticker-dot"></span>MemorySnap</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Make memories. Leave footprints.</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Daily Photo Social</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>14 Day Streak</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>247 Snaps Posted</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>38 Friends Connected</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>One Snap A Day</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Build Streaks Together</span>
+    </div>
+  </div>
+
+  <!-- DISCOVER GRID -->
+  <div class="cell cell-discover">
+    <div class="snaps-header">
+      <span class="section-label">Discover</span>
+      <a href="#" class="section-link">See all →</a>
+    </div>
+    <div class="snaps-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="snap-thumb" style="aspect-ratio:3/4"><div class="snap-thumb-skeleton"></div></div>
+      <div class="snap-thumb" style="aspect-ratio:3/4"><div class="snap-thumb-skeleton"></div></div>
+      <div class="snap-thumb" style="aspect-ratio:3/4"><div class="snap-thumb-skeleton"></div></div>
+    </div>
+  </div>
+
+  <!-- STORIES -->
+  <div class="cell cell-stories">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <span class="section-label">Friends Today</span>
+    </div>
+    <div class="stories-ring-row">
+      <div class="story-sk">
+        <div class="story-ring-sk" style="border-color:var(--border3);border-width:2px">
+          <div class="story-av-sk" style="background:var(--border)">+</div>
+        </div>
+        <span class="story-name-sk">Your Snap</span>
+      </div>
+      <div class="story-sk">
+        <div class="story-ring-sk active">
+          <div class="story-av-sk">M</div>
+        </div>
+        <span class="story-name-sk">maya</span>
+      </div>
+      <div class="story-sk">
+        <div class="story-ring-sk active">
+          <div class="story-av-sk">Z</div>
+        </div>
+        <span class="story-name-sk">zara</span>
+      </div>
+      <div class="story-sk">
+        <div class="story-ring-sk">
+          <div class="story-av-sk">R</div>
+        </div>
+        <span class="story-name-sk">rafiq</span>
+      </div>
+      <div class="story-sk">
+        <div class="story-ring-sk">
+          <div class="story-av-sk">S</div>
+        </div>
+        <span class="story-name-sk">sofia</span>
+      </div>
+      <div class="story-sk">
+        <div class="story-ring-sk">
+          <div class="story-av-sk">J</div>
+        </div>
+        <span class="story-name-sk">james</span>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <div class="sk-row"></div>
+      <div class="sk-line w80"></div>
+      <div class="sk-line w60"></div>
+      <div class="sk-line w40"></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cell cell-cta">
+    <div>
+      <div class="cta-big">Build<br>habits<br>together.</div>
+      <div class="cta-sub">Snap daily. Never miss a memory. See your year in photos at the end.</div>
+    </div>
+    <div>
+      <div class="cta-btns">
+        <button class="btn-sk-fill">Get Started</button>
+        <button class="btn-sk">Learn More</button>
+      </div>
+      <div style="margin-top:20px;border:1px solid var(--border);padding:16px">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:12px">Design Themes</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sk" style="padding:6px 12px;font-size:10px" onclick="setThemeDemo('skeleton')">☰ Skeleton</button>
+          <button class="btn-sk" style="padding:6px 12px;font-size:10px" onclick="setThemeDemo('editorial')">Ⅱ Editorial</button>
+          <button class="btn-sk" style="padding:6px 12px;font-size:10px" onclick="setThemeDemo('grid')">⊞ Grid</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(){
+  const m=document.documentElement.dataset.mode;
+  document.documentElement.dataset.mode=m==='dark'?'light':'dark';
+}
+function setMode(m,btn){
+  document.querySelectorAll('.compose-btns .btn-sk,.cell-compose .btn-sk').forEach(b=>{
+    b.style.background=''; b.style.color='';
+  });
+  btn.style.background='var(--text1)'; btn.style.color='var(--bg)';
+}
+function sendMsg(inp){
+  const text=inp.value.trim(); if(!text)return;
+  const msgs=inp.closest('.cell-chat').querySelector('.chat-messages');
+  const div=document.createElement('div'); div.className='msg mine';
+  div.innerHTML=text+'<div class="msg-time">now</div>';
+  msgs.appendChild(div); inp.value=''; msgs.scrollTop=msgs.scrollHeight;
+}
+function lbTab(t,btn){
+  document.querySelectorAll('.cell-lb .btn-sk').forEach(b=>{
+    b.style.background=''; b.style.color='';
+  });
+  btn.style.background='var(--text1)'; btn.style.color='var(--bg)';
+}
+let themeMode='skeleton';
+function setThemeDemo(t){
+  themeMode=t;
+  const r=document.documentElement.style;
+  if(t==='editorial'){
+    r.setProperty('--border','rgba(255,255,255,0.06)');
+    r.setProperty('--border2','rgba(255,255,255,0.10)');
+    document.querySelectorAll('.snap-thumb').forEach(el=>el.style.border='none');
+  } else if(t==='grid'){
+    r.setProperty('--border','rgba(255,255,255,0.20)');
+    r.setProperty('--border2','rgba(255,255,255,0.35)');
+  } else {
+    r.removeProperty('--border'); r.removeProperty('--border2');
+  }
+  showToast(t.charAt(0).toUpperCase()+t.slice(1)+' mode applied');
+}
+function showToast(msg){
+  let t=document.getElementById('demo-toast');
+  if(!t){t=document.createElement('div');t.id='demo-toast';
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text1);color:var(--bg);padding:10px 22px;font-size:12px;font-weight:600;font-family:Plus Jakarta Sans,sans-serif;letter-spacing:.06em;z-index:9999;transition:opacity .3s';
+  document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.opacity='0',2000);
+}
+// Snap shimmer hover effect on compose zone
+var cz=document.getElementById('cz');
+cz.addEventListener('mouseenter',function(){this.style.borderStyle='solid';});
+cz.addEventListener('mouseleave',function(){this.style.borderStyle='dashed';});
+</script>
+</body>
+</html>

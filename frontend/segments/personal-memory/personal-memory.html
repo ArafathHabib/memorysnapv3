@@ -1,0 +1,36 @@
+﻿<section id="tab-memories" class="tab">
+    <div class="memory-mode-tabs">
+     <button class="mem-mode-btn active" id="mem-btn-personal" onclick="switchMemoryMode('personal')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Personal
+     </button>
+     <button class="mem-mode-btn" id="mem-btn-friends" onclick="switchMemoryMode('friends')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Friends
+     </button>
+    </div>
+    <!-- Personal memory (calendar) -->
+    <div id="memory-personal-panel">
+     <div class="page-head" style="margin-top:1rem;margin-bottom:.75rem">
+      <span></span>
+      <div class="month-nav">
+       <button class="icon-btn" onclick="changeMonth(-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+       <span id="cal-month-label" class="month-label"></span>
+       <button class="icon-btn" onclick="changeMonth(1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+     </div>
+     <div class="cal-card">
+      <div class="cal-days-header"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="cal-grid" id="cal-grid"></div>
+     </div>
+     <div class="mosaic-section"><h3 class="section-title">This Month</h3><div class="mosaic-grid" id="memory-mosaic"></div></div>
+    </div>
+    <!-- Friends Orbit View -->
+    <div id="memory-friends-panel" style="display:none">
+     <div class="search-box" style="max-width:100%;margin-bottom:1rem">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="mem-friend-search" type="text" placeholder="Search friends..." class="search-input" oninput="filterMemFriends(event)">
+     </div>
+     <div id="mem-friends-list" class="mem-friends-list"></div>
+    </div>
+   </section>

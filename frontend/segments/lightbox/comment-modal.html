@@ -1,0 +1,19 @@
+﻿<div id="comment-modal" class="overlay cmt-overlay" onclick="closeCommentModal()">
+ <div class="comment-modal-card comment-modal-fullscreen" onclick="event.stopPropagation()">
+  <div class="cmt-modal-head">
+   <span style="font-size:16px;font-weight:700;color:var(--t1)">Comments</span>
+   <button class="back-btn" onclick="closeCommentModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="cmt-modal-list" id="cmt-modal-list"></div>
+  <div class="cmt-modal-compose">
+   <div id="cmt-reply-banner" style="display:none;font-size:11px;color:var(--acc2);padding:4px 0 2px;font-weight:600;cursor:pointer" onclick="clearReplyBanner()">✕ Cancel reply</div>
+   <div class="cmt-compose-row">
+    <input class="field cmt-field" id="cmt-modal-input" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')submitModalComment()">
+    <button class="send-btn" onclick="submitModalComment()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="app.js"></script>

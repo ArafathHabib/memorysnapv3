@@ -138,6 +138,26 @@ router.post('/friend-requests/:followerId/decline', authMiddleware, async (req, 
   res.json({ success: true });
 });
 
+// GET /api/users/discover — mutual-first suggestions
+router.get('/discover', authMiddleware, async (req, res) => {
+  await getDb();
+  const limit = parseInt(req.query.limit) || 12;
+  // People not yet followed, ordered by mutual friend count
+  const users = dbAll(`
+    SELECT u.id, u.username, u.bio, u.avatar_url,
+      (SELECT current FROM streaks WHERE user_id=u.id) AS streak,
+      (SELECT COUNT(*) FROM follows WHERE following_id=u.id AND status='accepted') AS followers,
+      (SELECT COUNT(*) FROM follows f2
+        WHERE f2.follower_id IN (SELECT following_id FROM follows WHERE follower_id=? AND status='accepted')
+        AND f2.following_id=u.id AND f2.status='accepted') AS mutuals
+    FROM users u
+    WHERE u.id != ?
+      AND u.id NOT IN (SELECT following_id FROM follows WHERE follower_id=? )
+    ORDER BY mutuals DESC, followers DESC, streak DESC
+    LIMIT ?`, [req.user.id, req.user.id, req.user.id, limit]);
+  res.json({ accounts: users, users });
+});
+
 // GET /api/users/search
 router.get('/search', authMiddleware, async (req, res) => {
   await getDb();
@@ -146,8 +166,10 @@ router.get('/search', authMiddleware, async (req, res) => {
   const users = dbAll(`SELECT u.id,u.username,u.bio,u.avatar_url,u.profile_lock,
     (SELECT current FROM streaks WHERE user_id=u.id) AS streak,
     (SELECT COUNT(*) FROM follows WHERE following_id=u.id AND status='accepted') AS followers,
-    (SELECT COUNT(*) FROM follows WHERE follower_id=? AND following_id=u.id) AS i_follow,
-    (SELECT status FROM follows WHERE follower_id=? AND following_id=u.id) AS follow_status
+    (SELECT status FROM follows WHERE follower_id=? AND following_id=u.id) AS follow_status,
+    (SELECT COUNT(*) FROM follows f2
+      WHERE f2.follower_id IN (SELECT following_id FROM follows WHERE follower_id=? AND status='accepted')
+      AND f2.following_id=u.id AND f2.status='accepted') AS mutuals
     FROM users u WHERE u.username LIKE ? AND u.id!=? LIMIT 20`,
     [req.user.id, req.user.id, `%${q}%`, req.user.id]);
   res.json({ users });
@@ -158,9 +180,11 @@ router.get('/leaderboard', authMiddleware, async (req, res) => {
   await getDb();
   const type  = req.query.type  || 'streak';
   const scope = req.query.scope || 'world';
+  const includeSelf = req.query.include_self === '1';
   const since = new Date(Date.now() - 7*24*60*60*1000).toISOString().slice(0,10);
+  const selfClause = includeSelf ? `OR u.id=${req.user.id}` : '';
   const friendFilter = scope === 'friends'
-    ? `AND u.id IN (SELECT following_id FROM follows WHERE follower_id=${req.user.id} AND status='accepted')`
+    ? `AND (u.id IN (SELECT following_id FROM follows WHERE follower_id=${req.user.id} AND status='accepted') ${selfClause})`
     : '';
   let rows;
   if (type === 'streak') {

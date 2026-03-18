@@ -1,0 +1,165 @@
+﻿/* === DISCOVER STYLES === */
+/* ── DISCOVER ── */
+.disc-tabs{display:flex;gap:0;border-bottom:1px solid var(--bd);margin-bottom:1.25rem}
+.disc-tab{background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:10px 18px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;
+  transition:all .15s;font-family:inherit;letter-spacing:.04em;text-transform:uppercase;margin-bottom:-1px}
+.disc-tab.active{color:var(--t1);border-bottom-color:var(--t1)}
+.disc-tab:hover{color:var(--t1)}
+.disc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bd);margin-bottom:1rem}
+.disc-item{aspect-ratio:1;position:relative;cursor:pointer;overflow:hidden;background:var(--s2)}
+.disc-item img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.disc-item:hover img{transform:scale(1.04)}
+.disc-hover{position:absolute;inset:0;background:rgba(0,0,0,0);
+  display:flex;align-items:flex-end;padding:10px;transition:background .2s}
+.disc-item:hover .disc-hover{background:rgba(0,0,0,0.55)}
+.disc-name{font-size:12px;font-weight:700;color:white;opacity:0;transition:opacity .2s}
+.disc-streak{font-size:10px;color:rgba(255,255,255,.7);opacity:0;transition:opacity .2s;margin-top:2px}
+.disc-item:hover .disc-name,.disc-item:hover .disc-streak{opacity:1}
+.disc-accounts-list{display:flex;flex-direction:column;gap:0}
+.disc-acc-item{display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);padding:14px 0;cursor:pointer;transition:background .1s}
+.disc-acc-item:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.disc-acc-av{width:40px;height:40px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.disc-acc-info{flex:1;min-width:0}
+.disc-acc-name{font-size:14px;font-weight:600;color:var(--t1)}
+.disc-acc-bio{font-size:11px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.add-friend-btn{background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;
+  white-space:nowrap;flex-shrink:0;font-family:inherit}
+.add-friend-btn:hover{border-color:var(--t1);color:var(--t1)}
+.add-friend-btn.added{border-color:var(--green);color:var(--green)}
+.add-friend-btn.pending{border-color:var(--t3);color:var(--t3)}
+.near-list{display:flex;flex-direction:column;gap:0}
+.near-item{display:flex;gap:12px;border-bottom:1px solid var(--bd);
+  padding:12px 0;cursor:pointer;transition:background .1s}
+.near-item:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.near-thumb{width:52px;height:52px;flex-shrink:0;overflow:hidden;background:var(--s3)}
+.near-thumb img{width:100%;height:100%;object-fit:cover}
+.near-info{flex:1;min-width:0}
+.near-name{font-size:13px;font-weight:600;color:var(--t1)}
+.near-loc{font-size:11px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── LEADERBOARD (keep demo design) ── */
+.lb-scope-tabs{display:flex;gap:0;margin-bottom:1rem;border:1px solid var(--bd2)}
+.lb-scope-tab{flex:1;background:transparent;border:none;border-right:1px solid var(--bd2);
+  padding:10px;font-size:12px;font-weight:700;color:var(--t2);cursor:pointer;
+  transition:all .15s;font-family:inherit;letter-spacing:.04em;text-transform:uppercase}
+.lb-scope-tab:last-child{border-right:none}
+.lb-scope-tab.active,.lb-scope-tab:hover{background:var(--t1);color:var(--bg)}
+.lb-type-row{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1px solid var(--bd)}
+.lb-type-btn{background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:9px 18px;font-size:11px;font-weight:700;color:var(--t3);cursor:pointer;
+  transition:all .15s;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;margin-bottom:-1px}
+.lb-type-btn.active{color:var(--t1);border-bottom-color:var(--t1)}
+.lb-type-btn:hover{color:var(--t1)}
+/* Podium */
+.lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:0;
+  margin-bottom:1.5rem;border:1px solid var(--bd);padding:0}
+.lb-podium-item{flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:20px 10px 0;cursor:pointer;transition:background .15s;position:relative}
+.lb-podium-item:hover{background:var(--s2)}
+.lb-podium-item:not(:last-child){border-right:1px solid var(--bd)}
+.lb-podium-medal{font-size:20px;margin-bottom:8px}
+.lb-podium-av{border:1px solid var(--bd2);display:flex;align-items:center;
+  justify-content:center;font-weight:800;margin-bottom:8px}
+.lb-podium-name{font-size:11px;font-weight:700;color:var(--t1);
+  text-align:center;letter-spacing:.02em;max-width:80px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-podium-score{font-size:15px;font-weight:800;color:var(--t1);margin-top:4px}
+.lb-podium-bar{width:100%;background:var(--bd);margin-top:12px;
+  transform-origin:bottom;animation:podiumRise .6s ease both}
+/* List rows */
+.lb-list{display:flex;flex-direction:column;gap:0}
+.lb-row{display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);padding:13px 0;
+  transition:background .1s}
+.lb-row:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.lb-row.me{border-left:2px solid var(--t1);padding-left:10px}
+.lb-rank-num{font-size:13px;font-weight:800;color:var(--t2);
+  width:28px;flex-shrink:0;text-align:center}
+.lb-row.me .lb-rank-num{color:var(--t1)}
+.lb-av{width:34px;height:34px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:13px;font-weight:600;color:var(--t1)}
+.lb-unit{font-size:10px;color:var(--t3);margin-top:1px;letter-spacing:.03em}
+.lb-score{font-size:16px;font-weight:800;color:var(--t1);flex-shrink:0}
+
+/* ── MEMORIES / CALENDAR ── */
+.memory-mode-tabs{display:flex;gap:0;margin-bottom:1.25rem;border:1px solid var(--bd2)}
+.mem-mode-btn{flex:1;background:transparent;border:none;border-right:1px solid var(--bd2);
+  padding:11px 10px;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:inherit;letter-spacing:.04em;text-transform:uppercase}
+.mem-mode-btn:last-child{border-right:none}
+.mem-mode-btn.active,.mem-mode-btn:hover{background:var(--t1);color:var(--bg)}
+.mem-mode-btn.active svg,.mem-mode-btn:hover svg{stroke:var(--bg)}
+.month-nav{display:flex;align-items:center;gap:8px}
+.month-label{font-size:13px;font-weight:700;color:var(--t1);min-width:130px;text-align:center;letter-spacing:.02em}
+.cal-card{border:1px solid var(--bd);overflow:hidden;margin-bottom:1.5rem}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);
+  border-bottom:1px solid var(--bd)}
+.cal-days-header span{text-align:center;padding:8px 0;
+  font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--bd)}
+.cday{aspect-ratio:1;background:var(--bg);display:flex;align-items:flex-start;
+  justify-content:flex-end;padding:5px;position:relative;transition:all .15s}
+.cday.empty{background:var(--bg);opacity:.3}
+.cday.future{opacity:.25}
+.cday.no-snap{cursor:default}
+.cday.has-snap{cursor:pointer;background-size:cover;background-position:center}
+.cday.has-snap:hover{opacity:.85}
+.cday.today .cday-n{background:var(--t1);color:var(--bg);padding:2px 5px}
+.cday-n{font-size:10px;font-weight:700;color:var(--t2);z-index:1;position:relative}
+.cday.has-snap .cday-n{color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.mosaic-section{margin-top:.5rem}
+.mosaic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bd)}
+.mosaic-item{aspect-ratio:1;position:relative;cursor:pointer;overflow:hidden;background:var(--s2)}
+.mosaic-item img,.mosaic-item>img{width:100%;height:100%;object-fit:cover}
+.mosaic-date{position:absolute;bottom:5px;right:6px;
+  font-size:9px;font-weight:700;color:rgba(255,255,255,.8);
+  text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+/* Orbit (friends memories) */
+.orbit-container{position:relative;width:300px;height:300px;margin:0 auto 1rem;flex-shrink:0}
+.orbit-ring{position:absolute;border-radius:50%;border:1px dashed var(--bd2);pointer-events:none}
+.orbit-ring-1{inset:18px}
+.orbit-ring-2{inset:60px}
+.orbit-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:56px;height:56px;border-radius:50% !important;
+  background:var(--t1);border:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:4;box-shadow:0 0 0 6px var(--acc-d);transition:transform .2s}
+.orbit-center:hover{transform:translate(-50%,-50%) scale(1.1)}
+.orbit-center svg{stroke:var(--bg)}
+.orbit-avatar{
+  position:absolute;top:50%;left:50%;
+  width:44px;height:44px;border-radius:50% !important;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;cursor:pointer;
+  border:1px solid var(--bd2);transition:border-color .15s;z-index:2;
+  transform:translate(-50%,-50%) rotate(var(--orbit-angle)) translateX(110px) rotate(calc(-1 * var(--orbit-angle)));
+  animation:orbitBob 3s ease-in-out infinite;
+  animation-delay:calc(var(--orbit-angle) * 8ms);}
+.orbit-avatar:hover{border-color:var(--t1)}
+@keyframes orbitBob{0%,100%{margin-top:0}50%{margin-top:-3px}}
+.orbit-search-wrap{display:none;margin-top:.5rem}
+.mem-friends-list{display:flex;flex-direction:column;gap:0}
+.mem-friend-row{display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);padding:13px 0;cursor:pointer;transition:background .1s}
+.mem-friend-row:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.mem-friend-av{width:38px;height:38px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.mem-friend-info{flex:1;min-width:0}
+.mem-friend-name{font-size:14px;font-weight:600;color:var(--t1)}
+.mem-friend-streak{font-size:11px;color:var(--t3);margin-top:2px;letter-spacing:.02em}
+.mem-memory-btn{background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;
+  white-space:nowrap;font-family:inherit}
+.mem-memory-btn:hover{border-color:var(--t1);color:var(--t1)}
+
+

@@ -1,0 +1,38 @@
+﻿<section id="tab-settings" class="tab">
+    <div class="page-head"><h1 class="page-title">Settings</h1></div>
+    <div class="settings-section">
+     <div class="settings-section-title">Account</div>
+     <div class="settings-row" onclick="openEditIdentity()" style="cursor:pointer">
+      <div><div class="settings-row-label">Full Name &amp; Username</div><div class="settings-row-sub" id="identity-val-label">Tap to change</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Appearance</div>
+     <div class="settings-row">
+      <div><div class="settings-row-label">Dark Mode</div><div class="settings-row-sub">Neo Dark / Warm Light</div></div>
+      <button class="toggle-switch on" id="dark-mode-toggle" onclick="toggleTheme(this)"></button>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Privacy</div>
+     <div class="settings-row" onclick="openPrivacySettings()" style="cursor:pointer">
+      <div><div class="settings-row-label">Who sees my profile</div><div class="settings-row-sub" id="privacy-val-label">Public</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Bio</div>
+     <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="settings-row-label">Your bio — shown italic on your profile</div>
+      <textarea class="field" id="profile-note-input" placeholder="e.g. Golden hour chaser ✨" style="min-height:65px;resize:vertical;font-style:italic"></textarea>
+      <button class="btn-primary" class="btn-primary full" onclick="saveProfileNote()">Save Bio</button>
+     </div>
+    </div>
+    <div class="settings-section">
+     <div class="settings-section-title">Account</div>
+     <div class="settings-row" style="border:none;padding-top:0">
+      <button class="btn-outline full" onclick="handleLogout()" style="border-radius:12px;color:var(--rose);border-color:var(--rose)">Sign Out</button>
+     </div>
+    </div>
+   </section>

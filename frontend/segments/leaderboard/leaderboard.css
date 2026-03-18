@@ -1,0 +1,20 @@
+﻿/* === LEADERBOARD STYLES === */
+.lb-scope-tabs,.lb-type-tabs{display:flex;gap:0;border:1px solid var(--bd);margin-bottom:1rem}
+.lb-scope-tab,.lb-type-btn{flex:1;padding:8px;font-size:11px;font-weight:700;text-align:center;cursor:pointer;background:transparent;border:none;color:var(--t2);font-family:inherit;letter-spacing:.06em;text-transform:uppercase;transition:all .15s}
+.lb-scope-tab.active,.lb-type-btn.active{background:var(--t1);color:var(--bg)}
+.lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:1.5rem 0 1rem}
+.lb-podium-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex:1;max-width:100px}
+.lb-podium-medal{font-size:20px}
+.lb-podium-name{font-size:11px;font-weight:600;color:var(--t2);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90px}
+.lb-podium-score{font-size:13px;font-weight:800;color:var(--t1)}
+.lb-podium-bar{width:100%;background:var(--s2);border:1px solid var(--bd2);border-bottom:none;margin-top:4px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
+.lb-row:last-child{border-bottom:none}
+.lb-row:hover{background:var(--s1)}
+.lb-row.me{background:var(--acc-d)}
+.lb-rank-num{font-size:11px;font-weight:700;color:var(--t3);width:24px;text-align:center;flex-shrink:0}
+.lb-av{width:36px;height:36px;border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:13px;font-weight:600;color:var(--t1)}
+.lb-unit{font-size:11px;color:var(--t3)}
+.lb-score{font-size:15px;font-weight:800;color:var(--t1)}

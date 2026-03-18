@@ -1,0 +1,84 @@
+﻿/* === SNAP-POST STYLES === */
+/* ── SNAP TAB ── */
+.snap-area{max-width:560px}
+.snap-tagline{display:none}
+.camera-zone{border:1px dashed var(--bd2);overflow:hidden;background:transparent}
+.camera-idle{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:2.5rem 1.5rem;gap:.75rem;text-align:center}
+.camera-idle-icon svg{stroke:var(--t3);opacity:.4}
+.camera-idle-title{font-size:14px;font-weight:600;color:var(--t1)}
+.camera-idle-hint{font-size:12px;color:var(--t3)}
+.camera-btns{display:flex;gap:8px;margin-top:.5rem;flex-wrap:wrap;justify-content:center}
+.btn-camera{
+  background:var(--t1);color:var(--bg);border:1px solid var(--t1);
+  padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .18s;font-family:inherit}
+.btn-camera:hover{opacity:.8}
+.btn-gallery{
+  background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .18s;font-family:inherit}
+.btn-gallery:hover{border-color:var(--t1);color:var(--t1)}
+.camera-previews{padding:1rem}
+.preview-thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.preview-thumb-wrap{position:relative;width:80px;height:80px;overflow:hidden;border:1px solid var(--bd2)}
+.preview-thumb-wrap img{width:100%;height:100%;object-fit:cover}
+.preview-remove{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);border:none;
+  color:white;width:18px;height:18px;font-size:10px;display:flex;
+  align-items:center;justify-content:center;cursor:pointer}
+.preview-actions{display:flex;align-items:center;gap:10px;margin-top:.75rem;
+  padding-top:.75rem;border-top:1px solid var(--bd)}
+.btn-add-more{background:transparent;border:1px dashed var(--bd2);color:var(--t3);
+  padding:5px 12px;font-size:12px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;gap:4px;transition:all .15s;font-family:inherit}
+.btn-add-more:hover{border-color:var(--t1);color:var(--t1)}
+.btn-clear-snap{background:transparent;border:none;color:var(--t3);font-size:12px;
+  padding:5px 8px;cursor:pointer;margin-left:auto;font-family:inherit}
+.btn-clear-snap:hover{color:var(--rose)}
+.snap-post-mode{margin-top:1rem}
+.snap-post-opts{display:flex;gap:0;margin-bottom:1rem;border:1px solid var(--bd2)}
+.snap-opt-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:14px 10px;background:transparent;border:none;border-right:1px solid var(--bd2);
+  cursor:pointer;transition:all .18s;font-size:12px;font-weight:600;
+  color:var(--t2);font-family:inherit;letter-spacing:.02em}
+.snap-opt-btn:last-child{border-right:none}
+.snap-opt-btn.active,.snap-opt-btn:hover{background:var(--t1);color:var(--bg)}
+.snap-opt-btn svg{opacity:.6}
+.snap-opt-btn.active svg,.snap-opt-btn:hover svg{opacity:1;stroke:var(--bg)}
+.stf-search{margin-bottom:8px}
+.stf-selectall{display:flex;align-items:center;gap:8px;padding:8px 2px;
+  font-size:13px;color:var(--t2);cursor:pointer;font-weight:500}
+.stf-selectall input{width:14px;height:14px}
+.snap-form{display:flex;flex-direction:column;gap:.875rem;margin-top:1rem}
+.field-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.field-label{font-size:10px;font-weight:700;color:var(--t3);
+  text-transform:uppercase;letter-spacing:.08em;min-width:60px}
+.expiry-pills{display:flex;gap:0}
+.epill{border:1px solid var(--bd2);border-right:none;background:transparent;
+  padding:6px 14px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;
+  transition:all .15s;flex:1;text-align:center;font-family:inherit}
+.epill:last-child{border-right:1px solid var(--bd2)}
+.epill:hover{color:var(--t1);border-color:var(--t1)}
+.epill.active{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.snap-send-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.snap-post-btn{
+  width:100% !important;background:var(--t1) !important;color:var(--bg) !important;
+  border:1px solid var(--t1) !important;
+  padding:14px !important;font-size:14px !important;font-weight:700 !important;
+  cursor:pointer;transition:all .18s;display:flex;align-items:center;
+  justify-content:center;gap:7px;min-width:unset !important;border-radius:0 !important;
+  font-family:inherit}
+.snap-post-btn:hover{opacity:.8}
+.snap-post-btn svg{stroke:var(--bg) !important}
+.snap-btn{display:flex;align-items:center;gap:6px;font-size:14px;padding:12px 22px}
+.snap-caption-centered{text-align:left}
+
+
+/* ── SEND TO FRIENDS INLINE ── */
+#send-to-friends-panel{border:1px solid var(--bd);padding:12px}
+
+/* ── COVER STRIP HIDDEN (using border design) ── */
+.profile-cover-strip,.profile-cover-edit-hint{display:none !important}
+
+

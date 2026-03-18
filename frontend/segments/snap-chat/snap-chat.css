@@ -1,0 +1,21 @@
+﻿/* === SNAP-CHAT STYLES === */
+/* ── SNAP THREAD MODAL ── */
+.snap-thread-card{max-width:460px;width:100%;background:var(--s1);
+  border:1px solid var(--bd2);max-height:80vh;display:flex;flex-direction:column;animation:scaleIn .18s ease}
+.st-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;
+  border-bottom:1px solid var(--bd);flex-shrink:0}
+.st-title{font-size:15px;font-weight:700;color:var(--t1)}
+.st-list{overflow-y:auto;flex:1;padding-top:.75rem}
+.st-day{margin-bottom:1.25rem}
+.st-day-header{font-size:10px;font-weight:700;color:var(--t3);
+  letter-spacing:.1em;text-transform:uppercase;padding:0 0 8px;
+  border-bottom:1px solid var(--bd);margin-bottom:8px}
+.st-day-snaps{display:flex;gap:8px;flex-wrap:wrap}
+.st-snap-item{position:relative;width:90px;height:90px;overflow:hidden;
+  cursor:pointer;border:1px solid var(--bd2);transition:opacity .15s}
+.st-snap-item:hover{opacity:.8}
+.st-snap-who{position:absolute;bottom:4px;left:4px;
+  font-size:9px;color:rgba(255,255,255,.8);font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+

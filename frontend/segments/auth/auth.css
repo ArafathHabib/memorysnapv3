@@ -1,0 +1,32 @@
+﻿/* === AUTH STYLES === */
+/* ── AUTH MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);
+  display:none;align-items:center;justify-content:center;z-index:500;padding:1rem}
+.overlay.open{display:flex;animation:overlayIn .2s ease}
+.modal-card{background:var(--s1);border:1px solid var(--bd2);
+  padding:2rem;width:100%;max-width:420px;position:relative;
+  max-height:calc(100vh - 2rem);overflow-y:auto;
+  animation:scaleIn .18s ease}
+.modal-close{position:absolute;top:1rem;right:1rem;background:transparent;border:none;
+  color:var(--t2);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{color:var(--t1)}
+.modal-title{font-size:18px;font-weight:800;color:var(--t1);margin-bottom:.5rem;letter-spacing:-.02em}
+.modal-sub{font-size:13px;color:var(--t2);margin-bottom:1.25rem;line-height:1.5}
+.auth-brand{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem}
+.auth-tabs{display:flex;gap:0;margin-bottom:1.25rem;border-bottom:1px solid var(--bd)}
+.auth-tab{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:9px;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;
+  transition:all .15s;font-family:inherit;letter-spacing:.02em;margin-bottom:-1px}
+.auth-tab.active{color:var(--t1);border-bottom-color:var(--t1)}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-error{color:var(--rose);font-size:12px;min-height:16px;font-weight:500}
+.auth-foot{text-align:center;margin-top:.5rem}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:1.25rem 0;color:var(--t3);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--bd)}
+.google-btn-wrap{min-height:40px;display:flex;justify-content:center}
+.link-btn{background:transparent;border:none;color:var(--t3);font-size:12px;
+  cursor:pointer;transition:color .15s;font-family:inherit}
+.link-btn:hover{color:var(--t1)}
+.forgot-msg{font-size:12px;color:var(--green);margin-top:.75rem;text-align:center}
+
+

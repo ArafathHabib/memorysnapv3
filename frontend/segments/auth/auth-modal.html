@@ -1,0 +1,52 @@
+﻿<div id="auth-modal" class="overlay" onclick="hideAuthModal()">
+  <div class="modal-card auth-modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="hideAuthModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="auth-brand"><div class="brand-icon-sm"></div><span class="auth-brand-name">MemorySnap</span></div>
+    <div id="auth-main-view">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <p class="auth-error" id="auth-error"></p>
+      <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+        <input class="field" id="login-email" type="email" placeholder="Email address" required>
+        <input class="field" id="login-pass" type="password" placeholder="Password" required>
+        <button class="btn-primary full" id="login-btn" type="submit">Sign In</button>
+        <div class="auth-foot"><button type="button" class="link-btn" onclick="showAuthView('forgot')">Forgot password?</button></div>
+      </form>
+      <form id="form-register" class="auth-form" style="display:none" onsubmit="handleRegister(event)">
+        <input class="field" id="reg-fullname" type="text" placeholder="Full Name (e.g. Arafath)" autocomplete="name">
+        <input class="field" id="reg-username" type="text" placeholder="Username (e.g. arafath)" required>
+        <input class="field" id="reg-email" type="email" placeholder="Email address" required>
+        <input class="field" id="reg-pass" type="password" placeholder="Password (min 6 chars)" required>
+        <button class="btn-primary full" id="reg-btn" type="submit">Create Account</button>
+      </form>
+      <div class="auth-divider"><span>or</span></div>
+      <div id="google-signin-btn" class="google-btn-wrap"></div>
+    </div>
+    <div id="auth-forgot-view" style="display:none">
+      <button class="link-btn back-row" onclick="showAuthView('main')">← Back</button>
+      <h3 class="modal-title">Reset Password</h3>
+      <p class="modal-sub">We'll email you a reset link.</p>
+      <form class="auth-form" onsubmit="handleForgotPassword(event)">
+        <input class="field" id="forgot-email" type="email" placeholder="Email address" required>
+        <button class="btn-primary full" id="forgot-btn" type="submit">Send Reset Link</button>
+      </form>
+      <p id="forgot-msg" class="forgot-msg"></p>
+    </div>
+    <div id="auth-otp-view" style="display:none">
+      <button class="link-btn back-row" onclick="showAuthView('main')">&#8592; Back</button>
+      <h3 class="modal-title">Check your email</h3>
+      <p class="modal-sub" id="otp-email-label">We sent a 6-digit code to your email.</p>
+      <p id="otp-dev-hint" style="display:none;font-size:12px;color:var(--acc);background:var(--s2);padding:8px 10px;border-radius:8px;margin-bottom:12px;font-family:monospace"></p>
+      <form class="auth-form" onsubmit="handleVerifyOTP(event)">
+        <input class="field" id="otp-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autocomplete="one-time-code" style="font-size:32px;letter-spacing:14px;text-align:center;font-weight:800;padding:16px">
+        <p class="auth-error" id="otp-error"></p>
+        <button class="btn-primary full" id="otp-btn" type="submit">Verify &amp; Sign In</button>
+        <div class="auth-foot"><button type="button" class="link-btn" id="resend-otp-btn" onclick="resendOTP()">Resend code</button></div>
+      </form>
+    </div>
+  </div>
+</div>

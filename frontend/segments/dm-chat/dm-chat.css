@@ -1,0 +1,94 @@
+﻿/* === DM-CHAT STYLES === */
+/* ── MESSAGES ── */
+#tab-messages.active{display:flex;flex-direction:column;height:calc(100vh - 4rem)}
+.snap-chat-tabs{display:flex;gap:0;border-bottom:1px solid var(--bd);margin-bottom:0}
+.sc-tab{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:10px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:inherit;letter-spacing:.04em;text-transform:uppercase;margin-bottom:-1px}
+.sc-tab.active{color:var(--t1);border-bottom-color:var(--t1)}
+.sc-tab:hover{color:var(--t1)}
+.msg-request-btn{background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:7px;font-family:inherit;letter-spacing:.02em}
+.req-badge{background:var(--rose);color:white;min-width:18px;height:18px;
+  font-size:10px;font-weight:800;display:inline-flex;align-items:center;
+  justify-content:center;padding:0 4px}
+.convo-list{display:flex;flex-direction:column;flex:1;overflow-y:auto;min-height:0}
+.convo-item{display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);padding:14px 0;
+  cursor:pointer;transition:background .1s;animation:fadeUp .22s ease both}
+.convo-item:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.convo-item.unread{border-left:2px solid var(--t1)}
+.convo-av{width:38px;height:38px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.convo-info{flex:1;min-width:0}
+.convo-name{font-size:14px;font-weight:600;color:var(--t1)}
+.convo-last{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.convo-last-seen{font-size:10px;color:var(--t3);margin-top:1px;letter-spacing:.02em}
+.convo-badge{background:var(--t1);color:var(--bg);min-width:18px;height:18px;
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.convo-online-dot{width:8px;height:8px;background:var(--green);flex-shrink:0}
+
+/* snap chat rows */
+.snap-convo-item{display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);padding:14px 0;cursor:pointer;transition:background .1s;animation:fadeUp .22s ease both}
+.snap-convo-item:hover{background:var(--s2);padding-left:8px;padding-right:8px}
+.snap-convo-av{width:38px;height:38px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;position:relative}
+.snap-convo-online{position:absolute;bottom:0;right:0;width:9px;height:9px;
+  background:var(--green);border:2px solid var(--bg)}
+.snap-convo-info{flex:1;min-width:0}
+.snap-convo-name{font-size:14px;font-weight:600;color:var(--t1)}
+.snap-convo-preview{font-size:11px;color:var(--t3);margin-top:2px;letter-spacing:.02em}
+.snap-cam-btn{background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:all .15s}
+.snap-cam-btn:hover{border-color:var(--t1);color:var(--t1)}
+.snap-msg-btn{background:transparent;border:1px solid var(--bd2);color:var(--t2);
+  width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:all .15s}
+.snap-msg-btn:hover{border-color:var(--t1);color:var(--t1)}
+
+/* DM thread */
+.dm-thread{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.dm-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;
+  border-bottom:1px solid var(--bd);margin-bottom:0;flex-shrink:0}
+.dm-head-av{width:34px;height:34px;border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.dm-head-name{font-size:14px;font-weight:700;color:var(--t1);letter-spacing:-.01em}
+.dm-head-streak{font-size:10px;color:var(--t3);margin-top:1px;letter-spacing:.02em}
+.dm-head-info{flex:1}
+.dm-msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px 0 4px}
+.dm-msg{display:flex;flex-direction:column;max-width:76%}
+.dm-msg.mine{align-self:flex-end;align-items:flex-end}
+.dm-msg.theirs{align-self:flex-start;align-items:flex-start}
+.dm-bubble{padding:10px 14px;font-size:13px;line-height:1.55;word-break:break-word}
+.dm-msg.mine .dm-bubble{background:var(--t1);color:var(--bg)}
+.dm-msg.theirs .dm-bubble{border:1px solid var(--bd2);color:var(--t1);background:transparent}
+.dm-time{font-size:10px;color:var(--t3);margin-top:2px;padding:0 2px;letter-spacing:.02em}
+.dm-compose{flex-shrink:0;padding-top:10px;border-top:1px solid var(--bd);padding-bottom:2px}
+.dm-input-row{display:flex;gap:8px;align-items:center}
+.dm-field{flex:1;min-width:0;border:1px solid var(--bd2);background:transparent;
+  padding:10px 14px;font-size:13px;color:var(--t1);outline:none;
+  transition:border-color .15s;font-family:inherit}
+.dm-field:focus{border-color:var(--t1)}
+.dm-field::placeholder{color:var(--t3)}
+.note-banner{background:transparent;border:1px solid var(--bd2);padding:8px 12px;margin-bottom:10px}
+.note-label{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.note-text{font-size:13px;color:var(--t2);font-style:italic;line-height:1.5}
+.dm-head-lastseen{font-size:10px;color:var(--green);margin-top:1px;letter-spacing:.02em}
+
+/* active friends bar */
+.active-friends-bar{display:flex;gap:14px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none;border-bottom:1px solid var(--bd)}
+.active-friends-bar::-webkit-scrollbar{height:0}
+.active-friend-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0}
+.active-friend-av-wrap{position:relative}
+.active-friend-av{width:46px;height:46px;border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.active-dot{position:absolute;bottom:0;right:0;width:10px;height:10px;
+  background:var(--green);border:2px solid var(--bg);animation:onlinePulse 2s ease-in-out infinite}
+.active-friend-name{font-size:10px;color:var(--t2);font-weight:500;
+  max-width:52px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+

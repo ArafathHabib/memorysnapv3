@@ -1,0 +1,11 @@
+﻿<div id="send-individual-modal" class="overlay" onclick="closeSendIndividual()">
+ <div class="modal-card" onclick="event.stopPropagation()" style="max-width:380px">
+  <h3 class="modal-title">Send to friends</h3>
+  <p class="modal-sub">Select friends to send your snap to</p>
+  <div id="send-friend-list" class="send-friend-list"></div>
+  <div style="display:flex;gap:10px;margin-top:1rem">
+   <button class="btn-outline full" onclick="closeSendIndividual()">Cancel</button>
+   <button class="btn-primary full" onclick="confirmSendIndividual()">Send</button>
+  </div>
+ </div>
+</div>
