@@ -290,6 +290,16 @@
   display: none;
 }
 
+#msg-badge.dot-only {
+  width: 8px !important;
+  min-width: 8px !important;
+  height: 8px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--rose) !important;
+  margin-left: auto;
+}
+
 /* ── SNAP CHAT fixes ── */
 .mth-day-snaps-list { scrollbar-width: none !important; -ms-overflow-style: none !important }
 .mth-day-snaps-list::-webkit-scrollbar { display: none !important }

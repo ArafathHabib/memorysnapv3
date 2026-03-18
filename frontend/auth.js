@@ -40,9 +40,12 @@ window.fetch = async function(url, opts) {
     const safe  = ['/auth/login','/auth/register','/auth/google','/auth/forgot',
                    '/auth/send-otp','/auth/verify-otp','/auth/send-reg-otp','/auth/verify-reg-otp'];
     if (!safe.some(p => url.includes(p))) {
+      if (typeof window.clearAppIntervals === 'function') {
+        window.clearAppIntervals();
+      }
       Auth.clear();
       // ← KEY FIX: don't show "session expired" toast on manual logout
-      if (typeof _manualLogout === 'undefined' || !_manualLogout) {
+      if (!window.__msManualLogout) {
         showToastTop('Session expired — please sign in again', 'error');
       }
       setTimeout(() => { showSplash(); if (typeof showAuthModal === 'function') showAuthModal('login'); }, 900);
@@ -101,6 +104,8 @@ function showToastGlobal(msg) { showToastTop(msg, 'info'); }
 
 /* ── LAUNCH APP ── */
 function launchApp() {
+  window.__msAuthBootHandled = true;
+  window.__msAppVisible = true;
   showApp();
   if (typeof initApp === 'function') initApp();
   else setTimeout(() => { if (typeof initApp === 'function') initApp(); }, 60);
@@ -319,13 +324,15 @@ async function handleGoogleCredential(response) {
 let _manualLogout = false;
 function handleLogout() {
   _manualLogout = true;
+  window.__msManualLogout = true;
   Auth.clear();
   showSplash();
-  setTimeout(() => { _manualLogout = false; }, 1000);
+  setTimeout(() => { _manualLogout = false; window.__msManualLogout = false; }, 1000);
 }
 
 /* ── BOOT ── */
 document.addEventListener('DOMContentLoaded', () => {
+  window.__msAuthBootHandled = true;
   if (Auth.isLoggedIn()) launchApp();
   else showSplash();
   // Init Google auth safely — retry a few times in case script loads late

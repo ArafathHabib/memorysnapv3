@@ -29,7 +29,7 @@ async function uploadAvatar(e){
 }
 function renderAvatarEl(el,user){
  if(!el)return;
- if(user?.avatar_url){el.innerHTML=`<img src="${user.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">`;el.style.backgroundImage='';}
+ if(user?.avatar_url){el.innerHTML=`<img src="${mediaUrl(user.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">`;el.style.backgroundImage='';}
  else{el.textContent=(user?.username||'?')[0].toUpperCase()}
 }
 
@@ -37,6 +37,26 @@ function renderAvatarEl(el,user){
 
 // ── UTILS ──
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function mediaUrl(u){
+ const v=String(u||'').trim();
+ if(!v)return '';
+ if(/^https?:\/\//i.test(v)||v.startsWith('data:')||v.startsWith('blob:'))return v;
+ return v.startsWith('/')?`${window.location.origin}${v}`:`${window.location.origin}/${v}`;
+}
+async function ensureCurrentUser(){
+ const cached=Auth.getUser();
+ if(cached?.username)return cached;
+ const token=Auth.getToken();
+ if(!token)return null;
+ try{
+  const res=await fetch(`${API}/auth/me`,{headers:Auth.headers()});
+  const data=await res.json();
+  if(!res.ok||!data?.user)return null;
+  Auth.save(token,data.user);
+  if(data.streak)localStorage.setItem('ms_streak',JSON.stringify(data.streak));
+  return data.user;
+ }catch{return null;}
+}
 // -- PULL TO REFRESH --
 let _ptStart=0,_ptDone=false;
 document.addEventListener('touchstart',e=>{if(window.scrollY===0)_ptStart=e.touches[0].clientY},{passive:true});
@@ -113,13 +133,18 @@ function navigate(to){
   if(!Auth.isLoggedIn()){showAuthModal('login');return}
   splash.classList.remove('active');splash.style.display='none';
   app.classList.add('active');app.style.display='block';
+  window.__msAppVisible = true;
   initApp();
  } else {
   app.classList.remove('active');app.style.display='none';
   splash.style.display='';splash.classList.add('active');
+  window.__msAppVisible = false;
  }
 }
-document.addEventListener('DOMContentLoaded',()=>{if(Auth.isLoggedIn())navigate('app')});
+document.addEventListener('DOMContentLoaded',()=>{
+ if(window.__msAuthBootHandled)return;
+ if(Auth.isLoggedIn())navigate('app')
+});
 
 // ── TABS ──
 const TAB_ACTIONS={
@@ -151,14 +176,111 @@ function switchTab(tab){
 }
 
 // ── INIT ──
+let _activityTimer=null,_notifTimer=null,_msgReqTimer=null;
+let _lastMsgBgPollAt=0;
+let messageStream=null,typingStopTimer=null,typingHideTimer=null,typingActive=false;
+let dmStatusText='';
+
+function sendTypingState(isTyping){
+ if(!currentDMUser)return;
+ fetch(`${API}/messages/${currentDMUser.id}/typing`,{
+  method:'POST',headers:Auth.headers(),body:JSON.stringify({is_typing:!!isTyping})
+ }).catch(()=>{});
+}
+
+function handleDmInputTyping(){
+ const inp=document.getElementById('dm-input');
+ if(!inp||!currentDMUser)return;
+ const hasText=inp.value.trim().length>0;
+ if(hasText&&!typingActive){typingActive=true;sendTypingState(true);}
+ if(typingStopTimer)clearTimeout(typingStopTimer);
+ typingStopTimer=setTimeout(()=>{
+  if(typingActive){typingActive=false;sendTypingState(false);}
+ },1200);
+}
+
+function showTypingIndicator(fromUserId,isTyping){
+ if(!currentDMUser||String(currentDMUser.id)!==String(fromUserId))return;
+ const streakEl=document.getElementById('dm-head-streak');if(!streakEl)return;
+ if(isTyping){
+  streakEl.textContent='typing...';
+  streakEl.style.color='var(--green)';
+  if(typingHideTimer)clearTimeout(typingHideTimer);
+  typingHideTimer=setTimeout(()=>{
+   streakEl.textContent=dmStatusText||'';
+   streakEl.style.color=dmStatusText?'var(--t3)':'var(--t3)';
+  },1800);
+  return;
+ }
+ streakEl.textContent=dmStatusText||'';
+ streakEl.style.color='var(--t3)';
+}
+
+function connectMessageStream(){
+ if(messageStream||!Auth.getToken())return;
+ const url=`${API}/messages/stream?token=${encodeURIComponent(Auth.getToken())}`;
+ const es=new EventSource(url);
+ messageStream=es;
+ es.addEventListener('conversation_update',e=>{
+  const data=JSON.parse(e.data||'{}');
+  if(typeof data.unread_total==='number')renderMessageBadges(data.unread_total);
+  const msgTabActive=document.getElementById('tab-messages')?.classList.contains('active');
+  if(!msgTabActive)return;
+  if(currentDMUser){
+    if(String(currentDMUser.id)===String(data.partner_id))loadDMThread(currentDMUser.id,true);
+    return;
+  }
+  const chatVisible=(document.getElementById('chat-panel')?.style.display||'none')!=='none';
+  if(chatVisible)loadConversationsEnhanced(true);else loadSnapFriends(true);
+ });
+ es.addEventListener('new_message',e=>{
+  const data=JSON.parse(e.data||'{}');
+  if(currentDMUser&&String(currentDMUser.id)===String(data.sender_id))loadDMThread(currentDMUser.id,true);
+ });
+ es.addEventListener('typing',e=>{
+  const data=JSON.parse(e.data||'{}');
+  showTypingIndicator(data.from_user_id,!!data.is_typing);
+ });
+ es.onerror=()=>{
+  if(messageStream===es){
+   try{es.close();}catch{}
+   messageStream=null;
+   setTimeout(connectMessageStream,3000);
+  }
+ };
+}
+
+function disconnectMessageStream(){
+ if(!messageStream)return;
+ try{messageStream.close();}catch{}
+ messageStream=null;
+}
+function clearAppIntervals(){
+ if(_activityTimer){clearInterval(_activityTimer);_activityTimer=null;}
+ if(_notifTimer){clearInterval(_notifTimer);_notifTimer=null;}
+ if(_msgReqTimer){clearInterval(_msgReqTimer);_msgReqTimer=null;}
+ if(messageRealtimeTimer){clearInterval(messageRealtimeTimer);messageRealtimeTimer=null;}
+ if(dmPollTimer){clearInterval(dmPollTimer);dmPollTimer=null;}
+ disconnectMessageStream();
+}
+window.clearAppIntervals = clearAppIntervals;
 async function initApp(){
+ const me=await ensureCurrentUser();
+ if(!me){
+  Auth.clear();
+  navigate('splash');
+  showToast('Please sign in again');
+  return;
+ }
+ clearAppIntervals();
  setDateLabels();updateSidebarUser();loadNotifCount();initThemeToggle();initLang();
  switchTab('home');registerPW();requestPushPermission();requestCameraPermission();
  fetch(API+'/users/me/activity',{method:'POST',headers:Auth.headers()}).catch(()=>{});
- setInterval(()=>fetch(API+'/users/me/activity',{method:'POST',headers:Auth.headers()}).catch(()=>{}),120000);
- setInterval(loadNotifCount,30000);
+ _activityTimer=setInterval(()=>fetch(API+'/users/me/activity',{method:'POST',headers:Auth.headers()}).catch(()=>{}),120000);
+ _notifTimer=setInterval(loadNotifCount,30000);
  loadMessageRequestCount();loadFreqBadge();
- setInterval(loadMessageRequestCount,15000);
+ _msgReqTimer=setInterval(loadMessageRequestCount,15000);
+ connectMessageStream();
 }
 function setDateLabels(){
  const s=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -166,7 +288,7 @@ function setDateLabels(){
 }
 function updateSidebarUser(){
  const u=Auth.getUser();if(!u)return;
- const av=document.getElementById('sb-av');if(av){av.textContent=(u.username||'?')[0].toUpperCase();av.className=`sb-av av${avIdx(u.id)}`}
+ const av=document.getElementById('sb-av');if(av){av.className=`sb-av av${avIdx(u.id)}`;renderAvatarEl(av,u)}
  const un=document.getElementById('sb-uname');if(un)un.textContent=u.username||'';
  const stored=JSON.parse(localStorage.getItem('ms_streak')||'{"current":0}');
  const sl=document.getElementById('streak-label');if(sl)sl.textContent=`${stored.current||0} day streak`;
@@ -263,9 +385,12 @@ function buildFeedCard(s,i){
  const img=s.image_url?`<img src="${esc(s.image_url)}" alt="snap" loading="lazy">`
   :`<div class="img-${gradClass(s.id)}" style="width:100%;height:100%"></div>`;
  const initials=(s.username||'?')[0].toUpperCase();
+ const av=s.avatar_url
+  ?`<img src="${esc(mediaUrl(s.avatar_url))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.remove()">`
+  :initials;
  return`<div class="feed-post-card" style="animation-delay:${i*.06}s">
   <div class="feed-card-user" onclick="viewProfile('${esc(s.username)}')">
-   <div class="feed-card-av av${avIdx(s.user_id)}">${initials}</div>
+  <div class="feed-card-av av${avIdx(s.user_id)}">${av}</div>
    <div><div class="feed-card-name">${esc(s.username)}</div><div class="feed-card-time">${timeAgo(s.created_at)}</div></div>
    <div class="feed-card-streak">🔥${s.streak||0}d</div>
   </div>
@@ -378,22 +503,33 @@ function switchSnapChatTab(tab){
  }
 }
 
-async function loadSnapFriends(){
+async function loadSnapFriends(silent=false){
  const el=document.getElementById('snap-friends-list');if(!el)return;
- el.innerHTML='<div class="loading"></div>';
+ if(!silent)el.innerHTML='<div class="loading"></div>';
  try{
-  const res=await fetch(`${API}/users/friends`,{headers:Auth.headers()});
-  const data=await res.json();const friends=data.friends||[];
-  if(!friends.length){el.innerHTML='<div class="empty"><div class="empty-icon">📸</div><p>No friends yet.</p></div>';return}
-  el.innerHTML=friends.map((f,i)=>`
+  const [res,convRes]=await Promise.all([
+   fetch(`${API}/users/friends`,{headers:Auth.headers()}),
+   fetch(`${API}/messages/conversations`,{headers:Auth.headers()})
+  ]);
+  const data=await res.json();const convData=await convRes.json();
+  const friends=data.friends||[];const convos=convData.conversations||[];
+  const convById={};convos.forEach(c=>{convById[c.partner_id]=c;});
+  const sorted=[...friends].sort((a,b)=>{
+   const aAt=convById[a.id]?.last_at||'';const bAt=convById[b.id]?.last_at||'';
+   if(aAt!==bAt)return bAt.localeCompare(aAt);
+   if((b.is_online?1:0)!==(a.is_online?1:0))return (b.is_online?1:0)-(a.is_online?1:0);
+   return String(a.username||'').localeCompare(String(b.username||''));
+  });
+  if(!sorted.length){el.innerHTML='<div class="empty"><div class="empty-icon">📸</div><p>No friends yet.</p></div>';return}
+  el.innerHTML=sorted.map((f,i)=>`
    <div class="snap-convo-item" style="animation-delay:${i*.04}s" onclick="openSnapChatFull(${f.id},'${esc(f.username)}')">
     <div class="snap-convo-av av${avIdx(f.id)}" style="position:relative;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;overflow:hidden">
      ${f.is_online?'<div style="position:absolute;bottom:1px;right:1px;width:10px;height:10px;background:var(--green);border-radius:50%;border:2px solid var(--bg)"></div>':''}
-     ${(f.username||'?')[0].toUpperCase()}
+     ${f.avatar_url?`<img src="${esc(mediaUrl(f.avatar_url))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.remove()">`:(f.username||'?')[0].toUpperCase()}
     </div>
     <div class="snap-convo-info">
      <div class="snap-convo-name">${esc(f.username)}</div>
-     <div class="snap-convo-preview">🔥${f.streak||0} day streak</div>
+     <div class="snap-convo-preview">${esc((convById[f.id]?.last_message)||`🔥${f.streak||0} day streak`)}</div>
     </div>
     <button class="friend-cam-btn" onclick="event.stopPropagation();openDirectSnapModal(${f.id},'${esc(f.username)}')" title="Send snap">
      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -567,7 +703,8 @@ function renderMosaic(snaps){
 let currentProfileUserId=null;
 async function loadProfile(username){
  topBar.start();
- const u=username?{username}:Auth.getUser();if(!u){topBar.done();return}
+ const me=await ensureCurrentUser();
+ const u=username?{username}:(me||Auth.getUser());if(!u?.username){topBar.done();showToast('Please sign in again');return}
  try{
   const res=await fetch(`${API}/users/${u.username}`,{headers:Auth.headers()});
   const data=await res.json();if(!res.ok)throw new Error(data.error);
@@ -743,9 +880,14 @@ async function saveIdentity(){
 }
 
 // ── MESSAGES / DM ──
-let currentDMUser=null,dmPollTimer=null;
-async function openDM(userId,username){
- currentDMUser={id:userId,username};
+let currentDMUser=null,dmPollTimer=null,messageRealtimeTimer=null;
+function renderMessageBadges(unreadCount){
+ const badge=document.getElementById('msg-badge');const mbadge=document.getElementById('mnav-msg-badge');
+ if(badge){badge.classList.add('dot-only');badge.textContent='';badge.style.display=unreadCount?'block':'none';}
+ if(mbadge)mbadge.style.display=unreadCount?'block':'none';
+}
+async function openDM(userId,username,avatarUrl=''){
+ currentDMUser={id:userId,username,avatar_url:avatarUrl||''};
  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
  document.querySelectorAll('.slink,.mnav').forEach(l=>l.classList.toggle('active',l.dataset.tab==='messages'));
  const tabEl=document.getElementById('tab-messages');if(tabEl)tabEl.classList.add('active');
@@ -757,16 +899,27 @@ async function openDM(userId,username){
  document.getElementById('dm-partner-name').textContent=username;
  const av=document.getElementById('dm-head-av');
  av.textContent=(username||'?')[0].toUpperCase();av.className=`dm-head-av av${avIdx(userId)}`;
+ if(avatarUrl){av.innerHTML=`<img src="${mediaUrl(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">`;}
  const streakEl=document.getElementById('dm-head-streak');if(streakEl){streakEl.textContent='';streakEl.style.color='var(--t3)';}
  fetch(`${API}/users/${userId}`,{headers:Auth.headers()}).then(r=>r.json()).then(d=>{
+  if(d.user?.avatar_url){
+   currentDMUser.avatar_url=d.user.avatar_url;
+   av.innerHTML=`<img src="${mediaUrl(d.user.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="avatar">`;
+  }
   const ls=d.user?.last_seen;const online=d.user?.is_online||d.is_online;
-  if(streakEl){streakEl.textContent=online?'● Active now':(ls?'Last seen '+timeAgo(ls):'');streakEl.style.color=online?'var(--green)':'var(--t3)';}
+  dmStatusText=online?'● Active now':(ls?'Last seen '+timeAgo(ls):'');
+  if(streakEl){streakEl.textContent=dmStatusText;streakEl.style.color=online?'var(--green)':'var(--t3)';}
  }).catch(()=>{});
  await loadDMThread(userId);
- clearInterval(dmPollTimer);
- dmPollTimer=setInterval(()=>{if(currentDMUser)loadDMThread(currentDMUser.id,true)},8000);
+ const inp=document.getElementById('dm-input');
+ if(inp){
+  inp.removeEventListener('input',handleDmInputTyping);
+  inp.addEventListener('input',handleDmInputTyping);
+ }
 }
 function closeDM(){
+ if(typingActive){typingActive=false;sendTypingState(false);}
+ if(typingStopTimer){clearTimeout(typingStopTimer);typingStopTimer=null;}
  currentDMUser=null;clearInterval(dmPollTimer);
  const thread=document.getElementById('dm-thread');if(thread)thread.style.display='none';
  const header=document.getElementById('msg-tab-header');if(header)header.style.display='';
@@ -789,8 +942,8 @@ async function loadDMThread(userId,silent=false){
     const isMe=String(m.sender_id)===String(me.id);
     if(m.type==='note')return`<div style="text-align:center;padding:6px 0"><span style="font-size:12px;color:var(--t3);background:var(--s3);border-radius:20px;padding:4px 12px">📝 ${esc(m.text)}</span></div>`;
     // FIX 4: avatars with profile pic on right for mine
-    const myAv=me?.avatar_url?`<img src="${me.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(me?.username||'?')[0].toUpperCase();
-    const theirAv=(currentDMUser?.username||'?')[0].toUpperCase();
+    const myAv=me?.avatar_url?`<img src="${mediaUrl(me.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(me?.username||'?')[0].toUpperCase();
+    const theirAv=currentDMUser?.avatar_url?`<img src="${mediaUrl(currentDMUser.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(currentDMUser?.username||'?')[0].toUpperCase();
     const avHtml=isMe?`<div class="dm-msg-av av${avIdx(me?.id||0)}">${myAv}</div>`:`<div class="dm-msg-av av${avIdx(userId)}">${theirAv}</div>`;
     return`<div class="dm-msg ${isMe?'mine':'theirs'}">${avHtml}<div class="dm-bubble-wrap"><div class="dm-bubble">${esc(m.text)}</div><div class="dm-time">${timeAgo(m.created_at)}</div></div></div>`;
    }).join('');
@@ -805,22 +958,24 @@ async function sendDM(){
  const inp=document.getElementById('dm-input');const text=inp.value.trim();if(!text)return;
  inp.value='';
  const me=Auth.getUser();
- const myAv=me?.avatar_url?`<img src="${me.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(me?.username||'?')[0].toUpperCase();
+ const myAv=me?.avatar_url?`<img src="${mediaUrl(me.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(me?.username||'?')[0].toUpperCase();
  const el=document.getElementById('dm-messages');
  el.insertAdjacentHTML('beforeend',`<div class="dm-msg mine"><div class="dm-msg-av av${avIdx(me?.id||0)}">${myAv}</div><div class="dm-bubble-wrap"><div class="dm-bubble">${esc(text)}</div><div class="dm-time">just now</div></div></div>`);
  el.scrollTop=el.scrollHeight;
  try{
   const res=await fetch(`${API}/messages/${currentDMUser.id}`,{method:'POST',headers:Auth.headers(),body:JSON.stringify({text})});
   const data=await res.json();if(data.is_request)showToast('Message sent as a request');
+  if(typingActive){typingActive=false;sendTypingState(false);}
+  loadConversationsEnhanced(true);loadSnapFriends(true);
  }catch{showToast('Could not send')}
 }
 function dmKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendDM()}}
 
 // ── CONVERSATIONS ──
-async function loadConversationsEnhanced(){
- topBar.start();
+async function loadConversationsEnhanced(silent=false){
+ if(!silent)topBar.start();
  const el=document.getElementById('conversations-list');
- el.innerHTML='<div class="loading"></div>';el.style.display='flex';
+ if(!silent)el.innerHTML='<div class="loading"></div>';el.style.display='flex';
  try{
   const [convRes,friendRes]=await Promise.all([
    fetch(`${API}/messages/conversations`,{headers:Auth.headers()}),
@@ -835,19 +990,18 @@ async function loadConversationsEnhanced(){
    const isOnline=friends.find(f=>f.id===c.partner_id)?.is_online;
    const lastSeen=friends.find(f=>f.id===c.partner_id)?.last_seen;
    const lastSeenTxt=isOnline?'Active now':(lastSeen?`Last seen ${timeAgo(lastSeen)}`:'');
-   html+=`<div class="convo-item ${c.unread?'unread':''}" style="animation-delay:${i*.04}s" onclick="openDM(${c.partner_id},'${esc(c.partner_name)}')">
-    <div style="position:relative"><div class="convo-av av${avIdx(c.partner_id)}">${(c.partner_name||'?')[0].toUpperCase()}</div>${isOnline?'<div style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:var(--green);border-radius:50%;border:2px solid var(--bg)"></div>':''}</div>
+  html+=`<div class="convo-item ${c.unread?'unread':''}" style="animation-delay:${i*.04}s" onclick="openDM(${c.partner_id},'${esc(c.partner_name)}','${esc(c.partner_avatar_url||'')}')">
+   <div style="position:relative"><div class="convo-av av${avIdx(c.partner_id)}">${c.partner_avatar_url?`<img src="${esc(mediaUrl(c.partner_avatar_url))}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.remove()">`:(c.partner_name||'?')[0].toUpperCase()}</div>${isOnline?'<div style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:var(--green);border-radius:50%;border:2px solid var(--bg)"></div>':''}</div>
     <div class="convo-info"><div class="convo-name">${esc(c.partner_name)}</div><div class="convo-last">${esc(c.last_message||'')}</div>${lastSeenTxt?`<div class="convo-last-seen">${lastSeenTxt}</div>`:''}</div>
     ${c.unread?`<div class="convo-badge">${c.unread}</div>`:''}
    </div>`;
   });}
   el.innerHTML=html;
-  const badge=document.getElementById('msg-badge');const mbadge=document.getElementById('mnav-msg-badge');
-  if(badge){badge.style.display=totalUnread?'flex':'none';if(totalUnread)badge.textContent=totalUnread;}
-  if(mbadge)mbadge.style.display=totalUnread?'block':'none';
+  renderMessageBadges(totalUnread);
  }catch{el.innerHTML='<div class="empty"><p>Could not load messages.</p></div>';}
- topBar.done();
+ if(!silent)topBar.done();
 }
+async function refreshMessagingRealtime(){}
 async function openMessageRequests(){
  try{
   const res=await fetch(`${API}/messages/requests`,{headers:Auth.headers()});
@@ -1049,7 +1203,7 @@ function openLightbox(snap,opts){
  const avEl=document.getElementById('lb-av');
  if(avEl){
   avEl.className=`lbox-av av${avIdx(snap.user_id||0)}`;
-  if(snap.avatar_url){avEl.innerHTML=`<img src="${snap.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
+  if(snap.avatar_url){avEl.innerHTML=`<img src="${mediaUrl(snap.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}
   else{avEl.textContent=(_snapUser||'?')[0].toUpperCase();}
  }
  const nameEl=document.getElementById('lb-name');if(nameEl)nameEl.textContent=_snapUser;
@@ -1363,7 +1517,7 @@ async function openSnapChatFull(friendId,friendName){
    if(isMe){
     const myUser=Auth.getUser();
     const myAvInner=myUser?.avatar_url
-     ?`<img src="${myUser.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+       ?`<img src="${mediaUrl(myUser.avatar_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
      :(myUser?.username||'?')[0].toUpperCase();
     avHtml=`<div class="mth-snap-av av${avIdx(myUser?.id||0)}">${myAvInner}</div>`;
    } else {
@@ -1384,7 +1538,14 @@ function hideAuthModal(){document.getElementById('auth-modal').classList.remove(
 function switchAuthTab(tab){document.querySelectorAll('.auth-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.getElementById('form-login').style.display=tab==='login'?'flex':'none';document.getElementById('form-register').style.display=tab==='register'?'flex':'none';}
 function showAuthView(v){document.getElementById('auth-main-view').style.display=v==='main'?'block':'none';document.getElementById('auth-forgot-view').style.display=v==='forgot'?'block':'none';const o=document.getElementById('auth-otp-view');if(o)o.style.display=v==='otp'?'block':'none';}
 function setAuthError(m){document.getElementById('auth-error').textContent=m||'';}
-function handleLogout(){Auth.clear();navigate('splash');showToast('Signed out 👋');}
+function handleLogout(){
+ window.__msManualLogout=true;
+ clearAppIntervals();
+ Auth.clear();
+ navigate('splash');
+ showToast('Signed out 👋');
+ setTimeout(()=>{window.__msManualLogout=false;},1200);
+}
 
 async function handleLogin(e){
  e.preventDefault();const email=document.getElementById('login-email').value.trim();const pass=document.getElementById('login-pass').value;

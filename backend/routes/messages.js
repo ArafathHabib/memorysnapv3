@@ -1,8 +1,88 @@
 ﻿const express = require('express');
+const jwt = require('jsonwebtoken');
 const { getDb, dbRun, dbGet, dbAll } = require('../db');
 const { authMiddleware } = require('../middleware/auth');
 const router = express.Router();
 const MAX_MSG = 1000;
+
+// In-memory SSE subscribers per user id.
+const streamClients = new Map();
+
+function addClient(userId, res) {
+  if (!streamClients.has(userId)) streamClients.set(userId, new Set());
+  streamClients.get(userId).add(res);
+}
+
+function removeClient(userId, res) {
+  const set = streamClients.get(userId);
+  if (!set) return;
+  set.delete(res);
+  if (!set.size) streamClients.delete(userId);
+}
+
+function pushToUser(userId, event, payload) {
+  const set = streamClients.get(userId);
+  if (!set || !set.size) return;
+  const data = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const res of set) {
+    try { res.write(data); } catch {}
+  }
+}
+
+function readTokenFromRequest(req) {
+  const header = req.headers['authorization'];
+  if (header) return header.startsWith('Bearer ') ? header.slice(7) : header;
+  return String(req.query.token || '').trim();
+}
+
+function getUnreadTotal(userId) {
+  return (dbGet(
+    `SELECT COUNT(*) AS n
+     FROM messages
+     WHERE receiver_id=? AND read=0 AND (is_request=0 OR request_accepted=1)`,
+    [userId]
+  ) || { n: 0 }).n;
+}
+
+function emitConversationUpdate(userId, partnerId, lastMessage) {
+  const partner = dbGet('SELECT id,username,avatar_url FROM users WHERE id=?', [partnerId]) || {};
+  pushToUser(userId, 'conversation_update', {
+    partner_id: partnerId,
+    partner_name: partner.username || '',
+    partner_avatar_url: partner.avatar_url || '',
+    last_message: lastMessage || '',
+    unread_total: getUnreadTotal(userId),
+    ts: Date.now()
+  });
+}
+
+// GET /api/messages/stream?token=... — realtime stream for conversation + typing events
+router.get('/stream', async (req, res) => {
+  await getDb();
+  const token = readTokenFromRequest(req);
+  if (!token) return res.status(401).json({ error: 'Not authenticated' });
+  let userId;
+  try { userId = jwt.verify(token, process.env.JWT_SECRET).id; }
+  catch { return res.status(401).json({ error: 'Invalid token' }); }
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  addClient(userId, res);
+  res.write(`event: ready\ndata: ${JSON.stringify({ ok: true })}\n\n`);
+
+  const keepAlive = setInterval(() => {
+    try { res.write(': ping\n\n'); } catch {}
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(keepAlive);
+    removeClient(userId, res);
+  });
+});
 
 // Helper: check if two users are mutual friends
 function areFriends(userA, userB) {
@@ -14,18 +94,42 @@ function areFriends(userA, userB) {
 // GET /api/messages/conversations
 router.get('/conversations', authMiddleware, async (req, res) => {
   await getDb();
-  // Normal conversations (accepted messages)
+  // Latest message per partner, deterministic by created_at then id.
   const convos = dbAll(`
     SELECT
-      CASE WHEN m.sender_id=? THEN m.receiver_id ELSE m.sender_id END AS partner_id,
+      p.partner_id,
       u.username AS partner_name,
-      m.text AS last_message, m.created_at AS last_at,
-      SUM(CASE WHEN m.receiver_id=? AND m.read=0 AND (m.is_request=0 OR m.request_accepted=1) THEN 1 ELSE 0 END) AS unread
-    FROM messages m
-    JOIN users u ON u.id = CASE WHEN m.sender_id=? THEN m.receiver_id ELSE m.sender_id END
-    WHERE (m.sender_id=? OR m.receiver_id=?) AND (m.sender_id=? OR m.is_request=0 OR m.request_accepted=1)
-    GROUP BY partner_id ORDER BY last_at DESC`,
-    [req.user.id, req.user.id, req.user.id, req.user.id, req.user.id, req.user.id]
+      u.avatar_url AS partner_avatar_url,
+      lm.text AS last_message,
+      lm.created_at AS last_at,
+      (
+        SELECT COUNT(*) FROM messages m2
+        WHERE m2.sender_id = p.partner_id
+          AND m2.receiver_id = ?
+          AND m2.read = 0
+          AND (m2.is_request = 0 OR m2.request_accepted = 1)
+      ) AS unread
+    FROM (
+      SELECT DISTINCT CASE WHEN m.sender_id=? THEN m.receiver_id ELSE m.sender_id END AS partner_id
+      FROM messages m
+      WHERE (m.sender_id=? OR m.receiver_id=?)
+        AND (m.sender_id=? OR m.is_request=0 OR m.request_accepted=1)
+    ) p
+    JOIN users u ON u.id = p.partner_id
+    JOIN messages lm ON lm.id = (
+      SELECT m3.id
+      FROM messages m3
+      WHERE ((m3.sender_id=? AND m3.receiver_id=p.partner_id) OR (m3.sender_id=p.partner_id AND m3.receiver_id=?))
+        AND (m3.sender_id=? OR m3.is_request=0 OR m3.request_accepted=1)
+      ORDER BY m3.created_at DESC, m3.id DESC
+      LIMIT 1
+    )
+    ORDER BY lm.created_at DESC, lm.id DESC`,
+    [
+      req.user.id,
+      req.user.id, req.user.id, req.user.id, req.user.id,
+      req.user.id, req.user.id, req.user.id
+    ]
   );
   res.json({ conversations: convos });
 });
@@ -105,7 +209,38 @@ router.post('/:userId', authMiddleware, async (req, res) => {
       [receiverId, 'msg_request', req.user.id, text.slice(0,60)]);
   }
   const msg = dbGet('SELECT * FROM messages WHERE id=?', [info.lastInsertRowid]);
+
+  // Realtime events for both participants
+  const sender = dbGet('SELECT id,username,avatar_url FROM users WHERE id=?', [req.user.id]) || {};
+  pushToUser(receiverId, 'new_message', {
+    sender_id: req.user.id,
+    receiver_id: receiverId,
+    text,
+    created_at: msg?.created_at || new Date().toISOString(),
+    sender_name: sender.username || '',
+    sender_avatar_url: sender.avatar_url || ''
+  });
+  emitConversationUpdate(receiverId, req.user.id, text);
+  emitConversationUpdate(req.user.id, receiverId, text);
+
   res.status(201).json({ message: msg, is_request: finalIsRequest });
+});
+
+// POST /api/messages/:userId/typing — typing indicator relay
+router.post('/:userId/typing', authMiddleware, async (req, res) => {
+  await getDb();
+  const receiverId = parseInt(req.params.userId);
+  if (isNaN(receiverId)) return res.status(400).json({ error: 'Invalid user' });
+  const isTyping = !!req.body?.is_typing;
+  const sender = dbGet('SELECT id,username,avatar_url FROM users WHERE id=?', [req.user.id]) || {};
+  pushToUser(receiverId, 'typing', {
+    from_user_id: req.user.id,
+    from_username: sender.username || '',
+    from_avatar_url: sender.avatar_url || '',
+    is_typing: isTyping,
+    ts: Date.now()
+  });
+  res.json({ ok: true });
 });
 
 module.exports = router;
